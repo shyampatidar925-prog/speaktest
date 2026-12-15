@@ -1,7 +1,0 @@
-{
-  "version": 1,
-  "note": "List every day file here. Drop a new day-NN.json into this folder and add its line below; the app picks it up with no code change.",
-  "days": [
-    { "day": 1, "file": "days/day-01.json", "title": "Day 1 - Placeholder", "focus": "Simple present vs present continuous" }
-  ]
-}
