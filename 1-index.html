@@ -1,0 +1,3473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="description" content="A one-hour spoken and written English test that records on your phone and exports everything in one file.">
+<title>SpeakTest - one hour English test</title>
+<style>
+:root {
+  --bg: #0b0f14;
+  --bg-soft: #10161e;
+  --card: #141c26;
+  --card-2: #18222e;
+  --line: #24313f;
+  --line-soft: #1c2733;
+  --text: #e8eef6;
+  --muted: #93a6ba;
+  --dim: #6d8096;
+  --accent: #34d399;
+  --accent-dim: #1c7a58;
+  --accent-ink: #05261b;
+  --warn: #fbbf24;
+  --red: #f87171;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --tap: 56px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: contain;
+}
+
+body {
+  min-height: 100dvh;
+  background-image:
+    radial-gradient(90% 60% at 50% -10%, rgba(52, 211, 153, 0.13), transparent 60%),
+    radial-gradient(70% 40% at 100% 0%, rgba(96, 165, 250, 0.07), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+.app {
+  max-width: 620px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(14px + env(safe-area-inset-top)) 18px 12px;
+  background: rgba(11, 15, 20, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid transparent;
+  transition: border-color .2s ease;
+}
+.topbar.scrolled { border-bottom-color: var(--line-soft); }
+
+.brand { display: flex; align-items: center; gap: 9px; }
+.brand-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.14);
+}
+.brand-name { font-size: 15px; font-weight: 650; letter-spacing: .2px; }
+
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+
+.chip {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .2px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: var(--bg-soft);
+  white-space: nowrap;
+}
+.chip.accent { color: var(--accent); border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.08); }
+.chip.rec { color: var(--red); border-color: rgba(248, 113, 113, 0.35); background: rgba(248, 113, 113, 0.1); }
+.chip.rec::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--red); margin-right: 6px; vertical-align: 1px;
+  animation: blink 1.1s infinite;
+}
+@keyframes blink { 0%, 45% { opacity: 1 } 55%, 100% { opacity: .25 } }
+
+.progressline { height: 3px; background: var(--line-soft); overflow: hidden; }
+.progressline-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #60a5fa); transition: width .35s ease; }
+
+/* ---------- layout ---------- */
+.main { flex: 1; padding: 16px 18px calc(28px + env(safe-area-inset-bottom)); }
+
+.card {
+  background: linear-gradient(180deg, var(--card), var(--card-2));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+h1 { font-size: 27px; line-height: 1.18; margin: 8px 0 10px; letter-spacing: -0.4px; font-weight: 700; }
+h2 { font-size: 19px; line-height: 1.25; margin: 0 0 10px; letter-spacing: -0.2px; font-weight: 650; }
+h3 { font-size: 14px; margin: 0 0 8px; font-weight: 650; letter-spacing: .2px; }
+p { margin: 0 0 12px; line-height: 1.55; color: var(--muted); font-size: 15px; }
+p:last-child { margin-bottom: 0; }
+strong { color: var(--text); font-weight: 620; }
+.small { font-size: 13px; line-height: 1.5; }
+.tiny { font-size: 12px; line-height: 1.45; color: var(--dim); }
+
+.eyebrow {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+  color: var(--dim);
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+
+/* ---------- buttons ---------- */
+button { font-family: inherit; }
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 620;
+  padding: 15px 18px;
+  border-radius: 14px;
+  width: 100%;
+  min-height: var(--tap);
+  cursor: pointer;
+  transition: transform .08s ease, background .15s ease, border-color .15s ease, opacity .15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.btn:active { transform: scale(0.985); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+
+.btn.primary {
+  background: linear-gradient(180deg, #3ee0a7, #2bc48d);
+  border-color: #2bc48d;
+  color: var(--accent-ink);
+  box-shadow: 0 8px 22px -10px rgba(52, 211, 153, 0.65);
+}
+.btn.ghost { background: transparent; }
+.btn.danger { color: var(--red); border-color: rgba(248, 113, 113, 0.35); background: rgba(248, 113, 113, 0.07); }
+.btn.small { padding: 10px 14px; min-height: 42px; font-size: 14px; width: auto; }
+.btn-row { display: flex; gap: 10px; }
+.btn-row .btn { flex: 1; }
+
+.linkish {
+  background: none;
+  border: 0;
+  color: var(--dim);
+  font-size: 13.5px;
+  padding: 10px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  width: 100%;
+}
+
+/* ---------- mode cards ---------- */
+.mode {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+.mode:active { transform: scale(0.995); }
+.mode.selected { border-color: rgba(52, 211, 153, 0.55); background: rgba(52, 211, 153, 0.06); }
+.mode-icon {
+  width: 42px; height: 42px; flex: 0 0 42px;
+  border-radius: 12px;
+  display: grid; place-items: center;
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 15px;
+}
+.mode-body { flex: 1; min-width: 0; display: block; }
+.mode-title, .mode-sub, .mode-meta { display: block; }
+.mode-title { font-size: 16px; font-weight: 650; margin-bottom: 3px; }
+.mode-sub { font-size: 13px; color: var(--muted); line-height: 1.4; }
+.mode-meta { font-size: 12px; color: var(--dim); margin-top: 5px; }
+
+/* ---------- section list ---------- */
+.sectionlist { list-style: none; margin: 0; padding: 0; }
+.sectionlist li {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 14.5px;
+}
+.sectionlist li:last-child { border-bottom: 0; }
+.sectionlist .num {
+  width: 24px; height: 24px; flex: 0 0 24px;
+  border-radius: 8px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  display: grid; place-items: center;
+  font-size: 11.5px; font-weight: 700; color: var(--muted);
+}
+.sectionlist .sec-name { flex: 1; color: var(--text); }
+.sectionlist .sec-time { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+
+/* ---------- run screen ---------- */
+.runhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.runhead .sec-title { font-size: 13px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; color: var(--accent); }
+.runhead .count { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+
+.prompt-card {
+  background: linear-gradient(180deg, var(--card), var(--card-2));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 14px;
+}
+.prompt-text { font-size: 21px; line-height: 1.42; font-weight: 560; color: var(--text); letter-spacing: -0.2px; margin: 0; }
+.prompt-text + .passage { margin-top: 14px; }
+
+.passage {
+  font-size: 17.5px;
+  line-height: 1.62;
+  color: #d3e0ee;
+  border-left: 3px solid var(--accent-dim);
+  padding-left: 14px;
+  font-family: ui-serif, Georgia, "Times New Roman", serif;
+}
+
+.grammar-wrong {
+  font-size: 21px;
+  line-height: 1.45;
+  font-weight: 560;
+  color: var(--text);
+  margin: 0;
+}
+.grammar-wrong::before {
+  content: "\201C";
+}
+.grammar-wrong::after { content: "\201D"; }
+.model-answer {
+  margin-top: 12px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--accent);
+  border-top: 1px dashed var(--line);
+  padding-top: 11px;
+}
+.model-answer b { color: var(--text); font-weight: 600; }
+
+.scene {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #0e1620;
+  margin-bottom: 14px;
+}
+.scene svg { display: block; width: 100%; height: auto; }
+
+.hint {
+  display: flex; gap: 9px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  background: var(--bg-soft);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  margin-bottom: 14px;
+}
+.hint .tag { color: var(--accent); font-weight: 700; flex: 0 0 auto; }
+
+/* ---------- recorder ---------- */
+.recorder { text-align: center; padding: 6px 0 2px; }
+
+.rec-ring {
+  position: relative;
+  width: 132px; height: 132px;
+  margin: 6px auto 10px;
+  display: grid; place-items: center;
+}
+.rec-ring svg.timer { position: absolute; inset: 0; transform: rotate(-90deg); }
+.rec-ring .timer-track { stroke: var(--line); }
+.rec-ring .timer-bar { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .2s linear, stroke .2s ease; }
+
+.rec-btn {
+  width: 96px; height: 96px;
+  border-radius: 50%;
+  border: 0;
+  background: linear-gradient(180deg, #3ee0a7, #23b982);
+  color: #04241a;
+  display: grid; place-items: center;
+  cursor: pointer;
+  box-shadow: 0 10px 26px -12px rgba(52, 211, 153, 0.8);
+  transition: transform .1s ease, background .2s ease;
+}
+.rec-btn:active { transform: scale(0.96); }
+.rec-btn.recording {
+  background: linear-gradient(180deg, #fb8f8f, #ef5350);
+  color: #2a0808;
+  box-shadow: 0 10px 26px -12px rgba(248, 113, 113, 0.8);
+}
+.rec-btn .stop-square { width: 30px; height: 30px; border-radius: 7px; background: currentColor; }
+.rec-btn .mic-glyph { width: 34px; height: 34px; }
+
+.rec-status {
+  font-size: 14px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  min-height: 21px;
+  margin-bottom: 12px;
+}
+.rec-status b { color: var(--text); font-weight: 650; }
+.rec-status.warn { color: var(--warn); }
+
+/* level meter */
+.meter {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line-soft);
+  overflow: hidden;
+  margin: 0 auto 14px;
+  max-width: 260px;
+}
+.meter-fill {
+  height: 100%; width: 2%;
+  background: linear-gradient(90deg, var(--accent), #a3e635);
+  transition: width .08s linear;
+}
+
+/* takes */
+.takes { margin: 4px 0 14px; }
+.take {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--bg-soft);
+  margin-bottom: 8px;
+  font-size: 13.5px;
+}
+.take .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: 0 0 7px; }
+.take .take-label { flex: 1; color: var(--text); }
+.take .take-meta { color: var(--dim); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.take .play {
+  background: none; border: 1px solid var(--line);
+  color: var(--muted); border-radius: 9px;
+  padding: 5px 10px; font-size: 12px; cursor: pointer;
+}
+.take .play:active { background: var(--card-2); }
+
+/* ---------- form ---------- */
+.q { margin-bottom: 20px; }
+.q:last-child { margin-bottom: 4px; }
+.q-label { font-size: 15px; font-weight: 600; margin-bottom: 4px; line-height: 1.4; }
+.q-help { font-size: 12.5px; color: var(--dim); margin-bottom: 10px; }
+.scale { display: flex; gap: 7px; }
+.scale button {
+  flex: 1;
+  min-height: 48px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.scale button.on {
+  background: rgba(52, 211, 153, 0.15);
+  border-color: rgba(52, 211, 153, 0.6);
+  color: var(--accent);
+}
+.scale-ends { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--dim); margin-top: 6px; }
+
+textarea {
+  width: 100%;
+  min-height: 92px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  padding: 12px;
+  resize: vertical;
+}
+textarea:focus, button:focus-visible { outline: 2px solid rgba(52, 211, 153, 0.6); outline-offset: 2px; }
+
+/* ---------- misc ---------- */
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; }
+.kv:last-child { border-bottom: 0; }
+.kv span:first-child { color: var(--muted); }
+.kv span:last-child { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+
+.note {
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  background: rgba(251, 191, 36, 0.07);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #f4d58d;
+  margin-bottom: 14px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 16px);
+  background: #1d2a38;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 13.5px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+  max-width: calc(100% - 36px);
+  text-align: center;
+  z-index: 60;
+  box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.8);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.spacer { height: 10px; }
+.hr { height: 1px; background: var(--line-soft); margin: 16px 0; border: 0; }
+
+@media (min-width: 520px) {
+  h1 { font-size: 31px; }
+  .prompt-text { font-size: 23px; }
+  .main { padding-left: 24px; padding-right: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* ---------- home ---------- */
+.hero { padding: 10px 0 18px; }
+.hero-kicker {
+  font-size: 11.5px; letter-spacing: 1.6px; text-transform: uppercase;
+  color: var(--accent); font-weight: 700; margin: 0 0 10px;
+}
+.hero h1 { font-size: 32px; line-height: 1.14; margin: 0 0 12px; letter-spacing: -0.7px; }
+.hero-sub { font-size: 15.5px; line-height: 1.55; color: var(--muted); margin: 0; max-width: 30em; }
+
+.strip {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 16px; padding: 14px 16px; margin-bottom: 20px;
+}
+.strip-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 12.5px; color: var(--muted); margin-bottom: 10px; letter-spacing: 0.2px;
+}
+.strip-count { color: var(--text); font-weight: 650; }
+.strip-bars { display: flex; gap: 4px; }
+.strip-bars .bar {
+  flex: 1; height: 6px; border-radius: 3px; background: #1e2a37;
+}
+
+.baseline {
+  display: flex; align-items: center; gap: 16px; width: 100%;
+  text-align: left; cursor: pointer; color: var(--text);
+  background: linear-gradient(150deg, #16242e 0%, #131b24 60%);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  border-radius: 20px; padding: 20px; margin-bottom: 26px;
+  box-shadow: 0 18px 40px -28px rgba(52, 211, 153, 0.5);
+}
+.baseline:active { transform: scale(0.995); }
+.bl-left { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
+.bl-tag {
+  font-size: 10.5px; letter-spacing: 1.4px; text-transform: uppercase;
+  color: var(--accent); font-weight: 700;
+}
+.bl-title { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+.bl-sub { font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.bl-meta { font-size: 12px; color: var(--dim); margin-top: 3px; }
+.bl-go {
+  flex: 0 0 auto; background: linear-gradient(180deg, #3ee0a7, #2bc48d);
+  color: var(--accent-ink); font-weight: 700; font-size: 14px;
+  padding: 12px 18px; border-radius: 13px; white-space: nowrap;
+}
+
+.dayhead { margin-bottom: 14px; }
+.dayhead .tiny { margin: 4px 0 0; max-width: 26em; }
+.dayhead h2 { margin: 0; font-size: 19px; }
+
+
+.daygrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.daycard {
+  display: flex; flex-direction: column; gap: 6px; text-align: left;
+  min-height: 116px; padding: 16px; cursor: pointer;
+  border-radius: 18px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--card), #121a23);
+  color: var(--text);
+}
+.daycard:active { transform: scale(0.985); }
+.dc-top { display: flex; align-items: center; justify-content: space-between; }
+.dc-num { font-size: 26px; font-weight: 700; color: #2f4256; letter-spacing: -1px; }
+.dc-badge {
+  font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px;
+}
+.dc-title { font-size: 15px; font-weight: 650; }
+.dc-sub { font-size: 12px; color: var(--dim); }
+
+/* ---------- course ---------- */
+.chips { display: flex; gap: 6px; overflow-x: auto; padding: 0 0 12px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chipstep {
+  font-size: 11.5px; padding: 6px 11px; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--dim); white-space: nowrap;
+}
+.chipstep.now { border-color: rgba(52, 211, 153, 0.6); color: var(--accent); background: rgba(52, 211, 153, 0.1); }
+.chipstep.done { color: var(--muted); border-color: var(--line-soft); }
+
+.clockbar { height: 5px; background: #1e2a37; border-radius: 3px; overflow: hidden; margin-bottom: 6px; }
+.clockfill { height: 100%; transition: width .4s ease; }
+.clocktext { font-size: 11.5px; color: var(--dim); margin-bottom: 18px; font-variant-numeric: tabular-nums; }
+
+.lesson { margin: 6px 0 22px; }
+.lblock { margin: 0 0 22px; }
+.lblock h3 { font-size: 17px; margin: 0 0 10px; color: var(--text); letter-spacing: -0.2px; }
+.lesson p { color: #d3e0ee; font-size: 16px; line-height: 1.62; margin: 0 0 10px; }
+.lessonlist { margin: 8px 0 12px; padding-left: 18px; color: #d3e0ee; font-size: 15.5px; line-height: 1.65; }
+.lessonlist li { margin-bottom: 6px; }
+.lessonsteps { padding-left: 20px; color: #d3e0ee; font-size: 15.5px; line-height: 1.7; }
+.lessonsteps li { margin-bottom: 8px; }
+
+.callout {
+  border-left: 3px solid var(--accent); background: rgba(52, 211, 153, 0.07);
+  border-radius: 0 14px 14px 0; padding: 14px 16px; margin: 0 0 20px;
+}
+.callout.warn { border-color: var(--warn); background: rgba(251, 191, 36, 0.08); }
+.callout strong { display: block; font-size: 13px; letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 6px; }
+.callout.warn strong { color: var(--warn); }
+.callout.tip strong { color: var(--accent); }
+.callout p { margin: 0; font-size: 15px; color: #d3e0ee; }
+
+.tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.ltable { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 100%; }
+.ltable th {
+  text-align: left; color: var(--dim); font-weight: 600; font-size: 11.5px;
+  text-transform: uppercase; letter-spacing: 0.6px;
+  border-bottom: 1px solid var(--line); padding: 8px 12px 8px 0;
+}
+.ltable td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line-soft); color: #d3e0ee; vertical-align: top; line-height: 1.5; }
+.ltable tr:last-child td { border-bottom: 0; }
+
+.phrase { border: 1px solid var(--line-soft); border-radius: 13px; padding: 12px 14px; margin-bottom: 9px; background: var(--bg-soft); }
+.ph { font-weight: 650; font-size: 15px; color: var(--text); }
+.pm { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+.pe { font-size: 13px; color: var(--accent); margin-top: 7px; line-height: 1.45; }
+
+.lfig { margin: 0 0 22px; }
+.lfig svg { width: 100%; height: auto; display: block; border-radius: 14px; border: 1px solid var(--line); }
+.lfig figcaption { font-size: 12.5px; color: var(--dim); margin-top: 8px; line-height: 1.5; }
+
+.lhead { font-size: 27px; }
+.lead { font-size: 16px; line-height: 1.55; color: var(--muted); margin: 0 0 18px; }
+.saytext { font-family: ui-serif, Georgia, "Times New Roman", serif; font-size: 22px; line-height: 1.4; }
+.daycard.started { border-color: rgba(52, 211, 153, 0.35); }
+.daycard.started .dc-badge { color: var(--accent); border-color: rgba(52, 211, 153, 0.4); }
+.daycard.done .dc-num { color: var(--accent); }
+.daycard.done .dc-badge { color: var(--accent); border-color: rgba(52, 211, 153, 0.4); }
+
+/* ---------- microphone failure ---------- */
+.rec-btn.starting {
+  background: linear-gradient(180deg, #7f8fa6, #64748b);
+  animation: micpulse 1s ease-in-out infinite;
+}
+@keyframes micpulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+.micerror {
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  background: rgba(248, 113, 113, 0.07);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 4px 0 16px;
+}
+.me-title { font-size: 15px; font-weight: 700; color: #fca5a5; margin-bottom: 6px; }
+.me-body { font-size: 13.5px; line-height: 1.55; color: #f0d6d6; margin-bottom: 12px; }
+.note strong { color: #f4d58d; }
+
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0f14'/%3E%3Cpath d='M32 16a7 7 0 0 1 7 7v9a7 7 0 0 1-14 0v-9a7 7 0 0 1 7-7z' fill='%2334d399'/%3E%3Cpath d='M20 31a12 12 0 0 0 24 0M32 43v6' stroke='%2334d399' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar" id="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">SpeakTest</span>
+      </div>
+      <div class="topbar-right" id="topbarRight"></div>
+    </header>
+    <div class="progressline" id="progressline" hidden><div class="progressline-fill" id="progresslineFill"></div></div>
+    <main id="main" class="main" aria-live="polite"></main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Shared shape for both test modes. Section and item ids stay identical
+   across modes so baseline and final can be compared line by line. */
+window.MODES = {
+  baseline: { id: "baseline", label: "Baseline test", short: "Day 0", sub: "Take this first. It sets the starting score.", sections: [] }
+};
+
+window.addSections = function (modeId, sections) {
+  window.MODES[modeId].sections = window.MODES[modeId].sections.concat(sections);
+};
+
+/* Measure tags, used to prove every dimension is covered by more than one item. */
+window.DIMENSIONS = [
+  { id: "grammar_accuracy", label: "Grammar accuracy", what: "Correct tense, agreement, articles, prepositions while speaking and writing." },
+  { id: "fluency_pace", label: "Fluency and pace", what: "Keeps going, sentences completed, steady speed, few long stalls." },
+  { id: "vocabulary_range", label: "Vocabulary range", what: "Reaches for precise and current words, not only safe ones." },
+  { id: "pronunciation_clarity", label: "Pronunciation and clarity", what: "Easy to follow. Indian accent is fine; unclear sounds are not." },
+  { id: "confidence_hesitation", label: "Confidence and hesitation", what: "Volume, steadiness, recovery after a stumble, filler load." },
+  { id: "structure_organisation", label: "Structure and organisation", what: "Answers have a shape: opening, points in order, closing." },
+  { id: "written_accuracy", label: "Written accuracy", what: "Spelling, punctuation, sentence correctness in typed answers." },
+  { id: "comprehension", label: "Comprehension", what: "Understands a passage and a story, and answers from it." }
+];
+
+window.RUBRIC_SCALE = [
+  { score: 1, label: "Not yet", anchor: "Stops often, meaning is lost, needs repair to be understood." },
+  { score: 2, label: "Basic", anchor: "Gets the idea across with effort, frequent errors, long pauses." },
+  { score: 3, label: "Working", anchor: "Understandable throughout, noticeable errors and stalls, simple range." },
+  { score: 4, label: "Good", anchor: "Smooth and clear, occasional slips, some range and shape." },
+  { score: 5, label: "Strong", anchor: "Fluent, well shaped, precise words, confident recovery, easy to follow." }
+];
+
+/* BASELINE - spoken sections */
+addSections("baseline", [
+  {
+    id: "warmup", title: "Warm-up", kind: "spoken",
+    intro: "Two easy questions to get your voice working. Nothing here is graded hard.",
+    items: [
+      { id: "warmup-1", seconds: 45, tags: ["confidence_hesitation", "fluency_pace"],
+        prompt: "Say your name, the city you live in, and one thing you did today. Keep talking until the timer ends." },
+      { id: "warmup-2", seconds: 45, tags: ["fluency_pace", "vocabulary_range"],
+        prompt: "Introduce yourself to a new teammate: what you are studying, what you are good at, and what you want to get better at." }
+    ]
+  },
+  {
+    id: "read", title: "Read aloud", kind: "spoken",
+    intro: "Read the passage out loud at a normal speed. Do not rush.",
+    items: [
+      { id: "read-1", seconds: 65, tags: ["pronunciation_clarity", "fluency_pace"],
+        prompt: "Read this out loud, as if you are giving a short update in a meeting.",
+        passage: "Good morning, everyone. A quick update from my side. The client liked the first draft, but they want the report shorter and easier to read. I have already cut two pages and moved the numbers into a table. I will send the new version by four o'clock today. If anyone has comments, please reply on the same email instead of starting a new thread. Thanks, and have a good day." },
+      { id: "read-2", seconds: 65, tags: ["pronunciation_clarity", "fluency_pace", "structure_organisation"],
+        prompt: "Read this out loud. Watch your pauses at the full stops.",
+        passage: "Most people think fluency means speaking fast. It does not. Fluency is the ability to keep going without freezing, even when the words are simple. A person who speaks slowly and finishes their sentence sounds more confident than a person who rushes and stops halfway. The trick is to breathe, slow down, and use short sentences that you can actually complete." }
+    ]
+  },
+  {
+    id: "picture", title: "Describe a picture", kind: "spoken",
+    intro: "Start with the whole scene, then go to the people, then the small details.",
+    items: [
+      { id: "picture-1", seconds: 90, tags: ["structure_organisation", "vocabulary_range", "fluency_pace"],
+        prompt: "Describe this picture in detail. What is happening, who is there, and what can you guess about them? Speak for the full time.",
+        scene: "office", sceneLabel: "An office stand-up meeting" },
+      { id: "picture-2", seconds: 90, tags: ["structure_organisation", "vocabulary_range", "fluency_pace"],
+        prompt: "Describe this picture in detail. Where are these people going, and what is the mood on the platform?",
+        scene: "station", sceneLabel: "A metro platform" }
+    ]
+  },
+  {
+    id: "retell", title: "Listen-and-retell", kind: "spoken",
+    intro: "Read the short story once, quietly. Then tell it back from memory. This shows comprehension, not memory tricks.",
+    items: [
+      { id: "retell-1", seconds: 90, tags: ["comprehension", "structure_organisation", "vocabulary_range"],
+        prompt: "Read this once, quietly. When the timer starts, tell the story back in your own words. Do not read it aloud.",
+        passage: "On Monday, Ravi missed his usual bus because he stopped to help an elderly man carry a heavy bag up the stairs. He reached the office twenty minutes late, expecting a warning. Instead, his manager asked him why he was late, listened carefully, and then mentioned it in the morning meeting without naming him. By Friday, three people in that office had started helping the security guard carry the water cans up the stairs." }
+    ]
+  },
+  {
+    id: "noprep", title: "Sixty seconds, no preparation", kind: "spoken",
+    intro: "No thinking time. The topic appears when the timer starts. Hesitation shows up here.",
+    items: [
+      { id: "noprep-1", seconds: 60, noPrep: true, tags: ["confidence_hesitation", "fluency_pace"],
+        prompt: "Sixty seconds, no preparation. Topic: your morning routine." },
+      { id: "noprep-2", seconds: 60, noPrep: true, tags: ["confidence_hesitation", "fluency_pace", "vocabulary_range"],
+        prompt: "Sixty seconds, no preparation. Topic: something small that annoyed you this week." }
+    ]
+  },
+  {
+    id: "monologue", title: "Two monologues", kind: "spoken",
+    intro: "One answer, no interruptions. Give it a beginning, a middle and an end.",
+    items: [
+      { id: "mono-1", seconds: 90, tags: ["structure_organisation", "grammar_accuracy", "vocabulary_range"],
+        prompt: "Describe a time you fixed a problem under time pressure. What happened, what you did, and how it ended.",
+        hint: "Useful shape: the situation, the problem, what you did, the result." },
+      { id: "mono-2", seconds: 90, tags: ["structure_organisation", "vocabulary_range", "fluency_pace"],
+        prompt: "What does a good workday look like to you? Give examples from your own days." }
+    ]
+  },
+  {
+    id: "interview", title: "Interview round", kind: "spoken",
+    intro: "Answer as if you are in the room. No notes. One take is normal.",
+    items: [
+      { id: "int-1", seconds: 90, tags: ["fluency_pace", "confidence_hesitation", "structure_organisation"],
+        prompt: "Tell me about yourself, as if this is the first question of an interview." },
+      { id: "int-2", seconds: 90, tags: ["confidence_hesitation", "vocabulary_range", "grammar_accuracy"],
+        prompt: "Why should we hire you when other candidates have the same degree?" },
+      { id: "int-3", seconds: 90, tags: ["structure_organisation", "grammar_accuracy", "confidence_hesitation"],
+        prompt: "Tell me about a time you disagreed with a teammate. What did you do?" },
+      { id: "int-4", seconds: 90, tags: ["structure_organisation", "vocabulary_range", "pronunciation_clarity"],
+        prompt: "Pick one thing you learned in your course and explain it to a friend who is not from engineering." }
+    ]
+  },
+  {
+    id: "presentation", title: "Presentation round", kind: "spoken",
+    intro: "Structured speaking. Say the shape out loud: opening line, three points, closing line.",
+    items: [
+      { id: "pres-1", seconds: 180, tags: ["structure_organisation", "pronunciation_clarity", "fluency_pace", "vocabulary_range"],
+        prompt: "Explain how the internet works to a first-year student: what happens when you type a web address, how the request travels, and how the page comes back.",
+        hint: "Signpost it: 'First...', 'Then...', 'Finally...'. Close with one line that sums it up." }
+    ]
+  },
+  {
+    id: "grammar", title: "Grammar quick-fire", kind: "spoken",
+    intro: "Each sentence is wrong. Say the correct version out loud, then move on. Twenty-five seconds each.",
+    items: [
+      { id: "gq-1", seconds: 25, tags: ["grammar_accuracy", "pronunciation_clarity"], grammar: "He don't know the answer.", fix: "He doesn't know the answer." },
+      { id: "gq-2", seconds: 25, tags: ["grammar_accuracy", "pronunciation_clarity"], grammar: "I am having two brothers.", fix: "I have two brothers." },
+      { id: "gq-3", seconds: 25, tags: ["grammar_accuracy", "pronunciation_clarity"], grammar: "Yesterday I go to the market.", fix: "Yesterday I went to the market." },
+      { id: "gq-4", seconds: 25, tags: ["grammar_accuracy"], grammar: "She is more better than me in maths.", fix: "She is better than me at maths." },
+      { id: "gq-5", seconds: 25, tags: ["grammar_accuracy"], grammar: "We discussed about the plan.", fix: "We discussed the plan." },
+      { id: "gq-6", seconds: 25, tags: ["grammar_accuracy"], grammar: "I am living in Indore since 2019.", fix: "I have been living in Indore since 2019." },
+      { id: "gq-7", seconds: 25, tags: ["grammar_accuracy"], grammar: "Each of the students have a laptop.", fix: "Each of the students has a laptop." },
+      { id: "gq-8", seconds: 25, tags: ["grammar_accuracy", "confidence_hesitation"], grammar: "I am agree with you.", fix: "I agree with you." }
+    ]
+  },
+  {
+    id: "free", title: "Free talk", kind: "spoken",
+    intro: "No structure needed. Just keep the sound going.",
+    items: [
+      { id: "free-1", seconds: 150, tags: ["fluency_pace", "confidence_hesitation", "vocabulary_range"],
+        prompt: "Talk about anything for two and a half minutes. Your day, a film, cricket, your plans for New Year. Just keep speaking.",
+        hint: "If you get stuck, say 'What I mean is...' and continue. Do not restart the sentence." }
+    ]
+  }
+]);
+
+/* BASELINE - written and objective sections */
+addSections("baseline", [
+  {
+    id: "grammar-quiz", title: "Grammar and usage", kind: "quiz",
+    intro: "Ten quick choices. Tenses, articles, prepositions, agreement, conditionals, reported speech, and a few Indian-English habits.",
+    items: [
+      { id: "gq1", q: "I ____ this book twice already.", options: ["read", "have read", "am reading", "had read"], answer: 1, why: "Present perfect with 'already' for something finished but still relevant now.", tags: ["grammar_accuracy", "written_accuracy"] },
+      { id: "gq2", q: "If I ____ more time, I would join the course.", options: ["have", "had", "will have", "would have"], answer: 1, why: "Second conditional: if + past simple, would + base verb.", tags: ["grammar_accuracy"] },
+      { id: "gq3", q: "He asked me where I ____ from.", options: ["come", "came", "am coming", "will come"], answer: 1, why: "Reported speech moves the verb one step back: 'where do you come from' becomes 'where I came from'.", tags: ["grammar_accuracy"] },
+      { id: "gq4", q: "The team ____ working on the report since Monday.", options: ["is", "has been", "have been", "was"], answer: 1, why: "'The team' is treated as one unit, so it takes 'has been', and 'since' needs the perfect.", tags: ["grammar_accuracy"] },
+      { id: "gq5", q: "Please give me ____ information about the course.", options: ["an", "a", "some", "many"], answer: 2, why: "'Information' is uncountable: some information, not an information.", tags: ["grammar_accuracy"] },
+      { id: "gq6", q: "We reached ____ office before the meeting started.", options: ["at", "to", "the", "in"], answer: 2, why: "'Reach' takes a direct object: reach the office. No 'to' and no article-free noun.", tags: ["grammar_accuracy", "written_accuracy"] },
+      { id: "gq7", q: "Neither of the two answers ____ correct.", options: ["are", "is", "were", "have been"], answer: 1, why: "'Neither of' is singular.", tags: ["grammar_accuracy"] },
+      { id: "gq8", q: "I look forward to ____ from you.", options: ["hear", "hearing", "heard", "be hearing"], answer: 1, why: "'To' here is a preposition, so the verb takes -ing.", tags: ["grammar_accuracy", "written_accuracy"] },
+      { id: "gq9", q: "He is good ____ solving problems on his own.", options: ["in", "at", "for", "with"], answer: 1, why: "Good at + -ing.", tags: ["grammar_accuracy"] },
+      { id: "gq10", q: "Pick the best closing line for a work email: 'Kindly ____ by Friday.'", options: ["revert back to this email", "revert to this email", "revert on this email", "revert this email back"], answer: 1, why: "'Revert back' repeats the same idea. 'Revert to' is correct, and 'reply to' is clearer still.", tags: ["grammar_accuracy", "written_accuracy", "vocabulary_range"] }
+    ]
+  },
+  {
+    id: "vocab", title: "Vocabulary", kind: "quiz",
+    intro: "Five word choices, then five everyday and workplace phrases.",
+    items: [
+      { id: "v1", q: "She gave a very ____ answer: two lines, no extra detail.", options: ["brief", "briefly", "brevity", "briefness"], answer: 0, why: "'Brief' is the adjective; 'briefly' is the adverb.", tags: ["vocabulary_range", "written_accuracy"] },
+      { id: "v2", q: "The train was ____, so I reached the office late.", options: ["delayed", "delaying", "delay", "delays"], answer: 0, why: "You need the adjective after 'was'.", tags: ["vocabulary_range", "grammar_accuracy"] },
+      { id: "v3", q: "Can you ____ this file to the accounts team?", options: ["forward", "forwards", "forwarding", "forwarded"], answer: 0, why: "After 'can you' the base verb is used.", tags: ["vocabulary_range", "grammar_accuracy"] },
+      { id: "v4", q: "He is very ____; he finishes everything before the deadline.", options: ["reliable", "relying", "reliance", "reliably"], answer: 0, why: "'Reliable' describes the person; 'reliably' describes how he works.", tags: ["vocabulary_range"] },
+      { id: "v5", q: "I need to ____ this with my manager before I confirm the date.", options: ["check", "cheque", "checking", "checked"], answer: 0, why: "'Check' is the verb. 'Cheque' is the bank paper.", tags: ["vocabulary_range", "grammar_accuracy"] },
+      { id: "v6", q: "'I'll circle back on this' means:", options: ["I will return to this topic later", "I will cancel the meeting", "I will draw a diagram", "I will send a circle of people"], answer: 0, why: "Workplace idiom: come back to the point after other things.", tags: ["vocabulary_range"] },
+      { id: "v7", q: "'Give me a heads-up' means:", options: ["warn me in advance", "give me a headache", "raise your hand", "send me the document"], answer: 0, why: "A heads-up is an early warning or notice.", tags: ["vocabulary_range"] },
+      { id: "v8", q: "'That's a bit of a stretch' means:", options: ["it is hard to believe", "it is a long walk", "it is expensive", "it is urgent"], answer: 0, why: "A stretch is a claim that is difficult to accept.", tags: ["vocabulary_range"] },
+      { id: "v9", q: "'Let's touch base tomorrow' means:", options: ["talk briefly tomorrow", "meet at the office tomorrow", "start the project tomorrow", "close the file tomorrow"], answer: 0, why: "Touch base: a short catch-up, not a full meeting.", tags: ["vocabulary_range"] },
+      { id: "v10", q: "'I'm swamped this week' means:", options: ["I have too much work this week", "I am travelling this week", "I am on leave this week", "I am confused this week"], answer: 0, why: "Swamped: buried under work.", tags: ["vocabulary_range", "confidence_hesitation"] }
+    ]
+  },
+  {
+    id: "reading", title: "Reading comprehension", kind: "reading",
+    intro: "Read the passage, then answer five questions. The passage stays on screen.",
+    passage: "Meera joined a small logistics company as an intern. On her first day she was given a folder of customer complaints and told to sort them by urgency. She expected the complaints about late deliveries to be the most serious. Instead, she found that most of the anger came from customers who had been told three different delivery dates by three different people. Nobody had lied. Each person had passed on the latest information they had, and nobody had updated the customer. Meera made a simple sheet that listed every order, its promised date, and who had last spoken to the customer. It took her two days. Her manager was not impressed with the sheet itself. He was impressed that complaints about dates fell by half in the next month. He kept her on after the internship and gave her one rule: in logistics, the delivery is only half the job, and the information is the other half.",
+    items: [
+      { id: "r1", q: "What is the main point of the passage?", options: ["Interns should sort complaints", "Customers mind being misinformed more than being delayed", "Small companies have weak managers", "Delivery dates are impossible to keep"], answer: 1, why: "The story turns on unclear information, not the delay itself.", tags: ["comprehension"] },
+      { id: "r2", q: "What surprised Meera on her first day?", options: ["The number of complaints", "That most anger came from wrong information, not late delivery", "That her manager ignored her", "That customers never called"], answer: 1, why: "Stated directly: she expected late deliveries to be the issue.", tags: ["comprehension"] },
+      { id: "r3", q: "Why did customers get three different dates?", options: ["The company changed its policy", "Different people gave old information and nobody updated the customer", "The customers were lying", "The system crashed"], answer: 1, why: "Each person passed on the latest information they had, and no one updated the customer.", tags: ["comprehension"] },
+      { id: "r4", q: "'The delivery is only half the job, and the information is the other half' means:", options: ["Information matters as much as the delivery itself", "Deliveries should be split into two parts", "Customers only care about delivery", "Information is a small part of logistics"], answer: 0, why: "The manager's rule makes information equal in weight to the delivery.", tags: ["comprehension", "vocabulary_range"] },
+      { id: "r5", q: "Which word best describes the manager's reaction?", options: ["angry", "dismissive", "impressed by the result", "confused"], answer: 2, why: "He was not impressed by the sheet, but by the result it produced.", tags: ["comprehension", "vocabulary_range"] }
+    ]
+  },
+  {
+    id: "errorspot", title: "Error spotting", kind: "errorspot",
+    intro: "Each sentence has one mistake. Type the corrected sentence in the box. Auto-checked, then confirmed by hand.",
+    items: [
+      { id: "e1", wrong: "I am working in this company since 2021.", fix: "I have been working in this company since 2021.",
+        accept: [["have been working"], ["have worked"]], mustNot: ["\\bam working\\b"], tags: ["written_accuracy", "grammar_accuracy"] },
+      { id: "e2", wrong: "She don't has any problem with the plan.", fix: "She doesn't have any problem with the plan.",
+        accept: [["doesn'?t have"], ["does not have"]], mustNot: ["don'?t", "doesn'?t has"], tags: ["written_accuracy", "grammar_accuracy"] },
+      { id: "e3", wrong: "We discussed about the new deadline yesterday.", fix: "We discussed the new deadline yesterday.",
+        accept: [["discussed the new deadline"], ["discussed new deadline"]], mustNot: ["discussed about"], tags: ["written_accuracy", "grammar_accuracy"] },
+      { id: "e4", wrong: "Each of the team members have a copy.", fix: "Each of the team members has a copy.",
+        accept: [["members has"], ["member has"]], mustNot: ["members have", "member have"], tags: ["written_accuracy", "grammar_accuracy"] }
+    ]
+  },
+  {
+    id: "writing", title: "Short written answers", kind: "writing",
+    intro: "Three or four sentences each. Write the way you would speak in an interview.",
+    items: [
+      { id: "w1", minWords: 30, maxWords: 90, tags: ["written_accuracy", "structure_organisation"],
+        prompt: "In three or four sentences: what is one thing you want to improve about your English, and how will you work on it?",
+        placeholder: "Start with the thing you want to improve. Then say what you will do, and when." },
+      { id: "w2", minWords: 30, maxWords: 100, tags: ["written_accuracy", "structure_organisation", "vocabulary_range"],
+        prompt: "In three or four sentences: describe a time you had to explain something to someone who did not understand it the first time.",
+        placeholder: "What was it, who was it for, what did you change the second time, and what happened?" }
+    ]
+  },
+  {
+    id: "workplace", title: "Workplace reply", kind: "writing",
+    intro: "A real two-line reply. Clear, polite, specific.",
+    items: [
+      { id: "wp1", minWords: 12, maxWords: 60, tags: ["written_accuracy", "vocabulary_range"],
+        prompt: "Your manager messages you: 'Can you send the updated report before the client call at 4?' Write a two-line reply.",
+        placeholder: "Answer the question, then add the one detail they need." }
+    ]
+  }
+]);
+
+/* Picture-description scenes, drawn inline so the app stays self-contained
+   and works offline. Each key maps to an <svg> string. */
+(function () {
+  var P = {
+    wall: "#16212c", floor: "#1e2b39", skin1: "#e8b48a", skin2: "#c98d63",
+    skin3: "#f0c9a4", dark: "#0f1822", green: "#34d399", blue: "#60a5fa",
+    amber: "#fbbf24", pink: "#f472b6", steel: "#33475b", light: "#e8eef6"
+  };
+
+  var office = '' +
+    '<svg viewBox="0 0 400 260" role="img" aria-label="An open-plan office with four people in a morning stand-up meeting around a table, a whiteboard with a chart, a window and a plant.">' +
+    '<rect width="400" height="260" fill="' + P.wall + '"/>' +
+    '<rect y="188" width="400" height="72" fill="' + P.floor + '"/>' +
+    // window
+    '<rect x="252" y="26" width="118" height="86" rx="4" fill="#1d3d52"/>' +
+    '<rect x="252" y="26" width="118" height="86" rx="4" fill="none" stroke="#2c4a60" stroke-width="3"/>' +
+    '<line x1="311" y1="26" x2="311" y2="112" stroke="#2c4a60" stroke-width="3"/>' +
+    '<line x1="252" y1="69" x2="370" y2="69" stroke="#2c4a60" stroke-width="3"/>' +
+    '<circle cx="345" cy="45" r="10" fill="#f5d78e" opacity="0.85"/>' +
+    '<rect x="258" y="80" width="20" height="26" fill="#2b5468"/><rect x="286" y="72" width="16" height="34" fill="#28505f"/>' +
+    // whiteboard
+    '<rect x="26" y="26" width="164" height="96" rx="5" fill="' + P.light + '"/>' +
+    '<rect x="26" y="26" width="164" height="96" rx="5" fill="none" stroke="#cfd9e4" stroke-width="3"/>' +
+    '<polyline points="44,96 68,78 92,86 116,60 140,68 168,42" fill="none" stroke="#2f6f8f" stroke-width="3" stroke-linecap="round"/>' +
+    '<rect x="44" y="104" width="10" height="10" fill="#34d399"/><rect x="60" y="98" width="10" height="16" fill="#60a5fa"/>' +
+    '<rect x="76" y="92" width="10" height="22" fill="#fbbf24"/>' +
+    '<line x1="46" y1="44" x2="96" y2="44" stroke="#9aa8b6" stroke-width="3" stroke-linecap="round"/>' +
+    '<line x1="46" y1="52" x2="80" y2="52" stroke="#c3ccd6" stroke-width="3" stroke-linecap="round"/>' +
+    // ceiling lights
+    '<rect x="210" y="8" width="52" height="6" rx="3" fill="#3c4f63"/><rect x="120" y="8" width="52" height="6" rx="3" fill="#3c4f63"/>' +
+    // people (behind table)
+    '<g>' +
+    '<circle cx="96" cy="122" r="16" fill="' + P.skin1 + '"/><path d="M66 186c0-24 13-38 30-38s30 14 30 38z" fill="' + P.green + '"/>' +
+    '<circle cx="160" cy="114" r="16" fill="' + P.skin2 + '"/><path d="M130 186c0-24 13-38 30-38s30 14 30 38z" fill="' + P.blue + '"/>' +
+    '<circle cx="224" cy="122" r="16" fill="' + P.skin3 + '"/><path d="M194 186c0-24 13-38 30-38s30 14 30 38z" fill="' + P.amber + '"/>' +
+    '<circle cx="292" cy="116" r="16" fill="' + P.skin2 + '"/><path d="M262 186c0-24 13-38 30-38s30 14 30 38z" fill="' + P.pink + '"/>' +
+    '</g>' +
+    // table
+    '<rect x="46" y="182" width="308" height="14" rx="6" fill="#3a4d61"/>' +
+    '<rect x="60" y="196" width="10" height="34" fill="#2b3b4c"/><rect x="330" y="196" width="10" height="34" fill="#2b3b4c"/>' +
+    // laptops and mugs on the table
+    '<g><rect x="118" y="176" width="34" height="6" rx="2" fill="#c9d4df"/><rect x="122" y="161" width="26" height="17" rx="2" fill="#8fa3b8"/></g>' +
+    '<g><rect x="246" y="176" width="34" height="6" rx="2" fill="#c9d4df"/><rect x="250" y="161" width="26" height="17" rx="2" fill="#8fa3b8"/></g>' +
+    '<rect x="196" y="170" width="12" height="14" rx="2" fill="#e2e8f0"/><rect x="194" y="174" width="4" height="6" rx="2" fill="#e2e8f0"/>' +
+    // plant
+    '<rect x="366" y="196" width="26" height="30" rx="3" fill="#4a5f74"/>' +
+    '<path d="M379 196c-14-8-18-24-8-34 10 6 12 22 8 34z" fill="#2f9e6f"/>' +
+    '<path d="M379 196c14-10 16-26 6-34-10 8-10 22-6 34z" fill="#34d399"/>' +
+    '</svg>';
+
+  var station = '' +
+    '<svg viewBox="0 0 400 260" role="img" aria-label="A metro platform: a train at the platform, three passengers waiting with bags and a phone, a hanging sign and a clock.">' +
+    '<rect width="400" height="260" fill="#101a24"/>' +
+    // train
+    '<rect x="0" y="46" width="400" height="118" fill="' + P.steel + '"/>' +
+    '<rect x="0" y="46" width="400" height="10" fill="#456079"/>' +
+    '<g fill="#1a3a4d">' +
+    '<rect x="18" y="72" width="52" height="42" rx="4"/><rect x="86" y="72" width="52" height="42" rx="4"/>' +
+    '<rect x="154" y="72" width="52" height="42" rx="4"/><rect x="222" y="72" width="52" height="42" rx="4"/>' +
+    '<rect x="290" y="72" width="52" height="42" rx="4"/>' +
+    '</g>' +
+    '<rect x="352" y="60" width="40" height="94" rx="4" fill="#2b3d4f"/>' + // door
+    '<rect x="356" y="64" width="32" height="86" rx="3" fill="#1c2c3b"/>' +
+    '<circle cx="368" cy="112" r="3" fill="#8fa3b8"/>' +
+    '<rect x="0" y="140" width="400" height="10" fill="#243447"/>' +
+    // platform
+    '<rect x="0" y="150" width="400" height="110" fill="#2a3a4a"/>' +
+    '<rect x="0" y="150" width="400" height="7" fill="' + P.amber + '" opacity="0.8"/>' +
+    '<rect x="0" y="236" width="400" height="24" fill="#22303f"/>' +
+    // sign
+    '<rect x="150" y="6" width="100" height="26" rx="5" fill="#0e1720" stroke="#456079" stroke-width="2"/>' +
+    '<text x="200" y="24" font-family="sans-serif" font-size="13" font-weight="700" fill="#e8eef6" text-anchor="middle">PLATFORM 2</text>' +
+    '<line x1="200" y1="32" x2="200" y2="46" stroke="#456079" stroke-width="3"/>' +
+    // clock
+    '<circle cx="344" cy="192" r="17" fill="#e8eef6" stroke="#456079" stroke-width="3"/>' +
+    '<line x1="344" y1="192" x2="344" y2="181" stroke="#243447" stroke-width="3" stroke-linecap="round"/>' +
+    '<line x1="344" y1="192" x2="352" y2="196" stroke="#243447" stroke-width="3" stroke-linecap="round"/>' +
+    // passengers
+    '<g>' +
+    '<circle cx="70" cy="176" r="13" fill="' + P.skin1 + '"/><path d="M52 232c0-13 8-22 18-22s18 9 18 22z" fill="' + P.blue + '"/>' +
+    '<rect x="88" y="212" width="18" height="20" rx="3" fill="#8a5a3b"/>' + // bag
+    '<circle cx="140" cy="172" r="13" fill="' + P.skin3 + '"/><path d="M122 232c0-13 8-22 18-22s18 9 18 22z" fill="' + P.pink + '"/>' +
+    '<rect x="126" y="182" width="12" height="18" rx="2" fill="#2b3d4f"/>' + // phone
+    '<circle cx="212" cy="178" r="13" fill="' + P.skin2 + '"/><path d="M194 232c0-13 8-22 18-22s18 9 18 22z" fill="' + P.amber + '"/>' +
+    '<rect x="230" y="206" width="22" height="26" rx="3" fill="#3f5a70"/>' +
+    '</g>' +
+    '</svg>';
+
+  var kitchen = '' +
+    '<svg viewBox="0 0 400 260" role="img" aria-label="A kitchen in the evening: a person in a green apron cooking at a stove, a pan with steam, a chopping board with vegetables, jars on a shelf and a window.">' +
+    '<rect width="400" height="260" fill="#1a2734"/>' +
+    // window
+    '<rect x="252" y="22" width="118" height="74" rx="4" fill="#20415a"/>' +
+    '<rect x="252" y="22" width="118" height="74" rx="4" fill="none" stroke="#2f5570" stroke-width="3"/>' +
+    '<line x1="311" y1="22" x2="311" y2="96" stroke="#2f5570" stroke-width="3"/>' +
+    '<line x1="252" y1="59" x2="370" y2="59" stroke="#2f5570" stroke-width="3"/>' +
+    // shelf with jars
+    '<rect x="26" y="52" width="150" height="6" rx="2" fill="#3a4d61"/>' +
+    '<rect x="40" y="26" width="20" height="26" rx="3" fill="#7ea8c4"/>' +
+    '<rect x="68" y="32" width="18" height="20" rx="3" fill="#c9a06a"/>' +
+    '<rect x="94" y="22" width="22" height="30" rx="3" fill="#9ec9a8"/>' +
+    '<rect x="124" y="34" width="18" height="18" rx="3" fill="#d78f8f"/>' +
+    // person (drawn before the counter so the counter hides the legs)
+    '<circle cx="168" cy="88" r="18" fill="' + P.skin1 + '"/>' +
+    '<path d="M138 168c0-40 13-62 30-62s30 22 30 62z" fill="#e2e8f0"/>' +
+    '<path d="M150 126h36l6 42h-48z" fill="' + P.green + '"/>' +
+    '<path d="M196 132c14 2 26 8 34 16" stroke="' + P.skin1 + '" stroke-width="10" fill="none" stroke-linecap="round"/>' +
+    // counter
+    '<rect x="0" y="166" width="400" height="14" fill="#3a4d61"/>' +
+    '<rect x="0" y="180" width="400" height="80" fill="#2b3b4c"/>' +
+    '<rect x="150" y="186" width="86" height="46" rx="4" fill="#243343"/>' +
+    // chopping board and vegetables
+    '<rect x="34" y="156" width="104" height="10" rx="3" fill="#b98a55"/>' +
+    '<circle cx="56" cy="150" r="7" fill="#e2725b"/>' +
+    '<circle cx="74" cy="152" r="6" fill="#7fbf6a"/>' +
+    '<rect x="88" y="146" width="26" height="6" rx="3" fill="#e8c07a"/>' +
+    '<circle cx="126" cy="151" r="6" fill="#7fbf6a"/>' +
+    // stove and pan
+    '<rect x="238" y="156" width="96" height="10" rx="3" fill="#1d2a36"/>' +
+    '<rect x="252" y="140" width="56" height="16" rx="4" fill="#4a5f74"/>' +
+    '<rect x="306" y="144" width="34" height="6" rx="3" fill="#4a5f74"/>' +
+    '<path d="M262 134c-6-10 6-14 0-24M278 132c-6-10 6-14 0-24M294 134c-6-10 6-14 0-24" stroke="#8fa3b8" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.75"/>' +
+    // tap
+    '<path d="M370 166v-26h-18" stroke="#6d8096" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+    '</svg>';
+
+  var park = '' +
+    '<svg viewBox="0 0 400 260" role="img" aria-label="A park: two trees, a bench, a person jogging with a dog, a kite in the sky and a path.">' +
+    '<rect width="400" height="260" fill="#12202b"/>' +
+    '<rect y="150" width="400" height="110" fill="#1d3324"/>' +
+    '<circle cx="330" cy="42" r="22" fill="#f5d78e" opacity="0.9"/>' +
+    // path
+    '<path d="M0 214c80-16 150 6 220-6s140-26 180-14v66H0z" fill="#3a4a3f"/>' +
+    // trees
+    '<rect x="54" y="120" width="12" height="66" rx="3" fill="#5a4330"/>' +
+    '<circle cx="60" cy="106" r="34" fill="#2f7d5b"/><circle cx="40" cy="122" r="22" fill="#2a6e50"/><circle cx="80" cy="122" r="22" fill="#368e66"/>' +
+    '<rect x="146" y="132" width="10" height="54" rx="3" fill="#5a4330"/>' +
+    '<circle cx="151" cy="120" r="26" fill="#2a6e50"/><circle cx="134" cy="132" r="17" fill="#2f7d5b"/>' +
+    // bench
+    '<rect x="236" y="176" width="76" height="8" rx="3" fill="#8a6a45"/>' +
+    '<rect x="236" y="160" width="76" height="7" rx="3" fill="#a37d50"/>' +
+    '<rect x="242" y="184" width="7" height="20" fill="#6d5436"/><rect x="299" y="184" width="7" height="20" fill="#6d5436"/>' +
+    // kite
+    '<path d="M330 78l16 20-16 26-16-26z" fill="' + P.pink + '"/>' +
+    '<path d="M330 124c6 10-6 12 0 22" stroke="#c9d4df" stroke-width="2" fill="none"/>' +
+    '<path d="M330 104l40 56" stroke="#8fa3b8" stroke-width="2" stroke-dasharray="4 4"/>' +
+    // jogger
+    '<circle cx="188" cy="150" r="12" fill="' + P.skin2 + '"/>' +
+    '<path d="M180 162c8-4 14-2 18 2l8 16-8 4-8-12-10 2z" fill="' + P.blue + '"/>' +
+    '<path d="M188 182l-10 22M196 182l12 20" stroke="' + P.blue + '" stroke-width="6" stroke-linecap="round" fill="none"/>' +
+    '<path d="M176 168l-12 10M204 166l14-4" stroke="' + P.skin2 + '" stroke-width="5" stroke-linecap="round" fill="none"/>' +
+    // dog
+    '<ellipse cx="252" cy="212" rx="16" ry="9" fill="#c9a06a"/>' +
+    '<circle cx="268" cy="204" r="8" fill="#c9a06a"/>' +
+    '<path d="M266 198l4-8 4 8" fill="#a37d50"/>' +
+    '<path d="M240 214l-6 10M246 218l-4 8M258 218l4 8M264 214l8 8" stroke="#a37d50" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+    '<path d="M236 208c-8-2-10-8-8-12" stroke="#c9a06a" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+    // birds
+    '<path d="M300 118c4-4 8-4 12 0M318 106c4-4 8-4 12 0" stroke="#8fa3b8" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+    '</svg>';
+
+  window.SCENES = { office: office, station: station, kitchen: kitchen, park: park };
+})();
+
+/* Minimal ZIP writer (store / no compression). Audio is already compressed,
+   so storing is fine and keeps the app dependency-free. */
+(function (global) {
+  var TABLE = (function () {
+    var t = new Uint32Array(256), c, n, k;
+    for (n = 0; n < 256; n++) {
+      c = n;
+      for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(u8) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < u8.length; i++) c = TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function dosTime(d) {
+    var time = ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | ((d.getSeconds() / 2) & 31);
+    var date = (((d.getFullYear() - 1980) & 127) << 9) | (((d.getMonth() + 1) & 15) << 5) | (d.getDate() & 31);
+    return { time: time & 0xFFFF, date: date & 0xFFFF };
+  }
+
+  function enc(str) {
+    if (global.TextEncoder) return new TextEncoder().encode(str);
+    var out = new Uint8Array(str.length);
+    for (var i = 0; i < str.length; i++) out[i] = str.charCodeAt(i) & 0xFF;
+    return out;
+  }
+
+  function u32(v) { return [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF]; }
+  function u16(v) { return [v & 0xFF, (v >>> 8) & 0xFF]; }
+
+  // entries: [{ name: "path/in/zip.ext", data: Uint8Array | string }]
+  function build(entries) {
+    var chunks = [];
+    var central = [];
+    var offset = 0;
+    var now = dosTime(new Date());
+
+    entries.forEach(function (entry) {
+      var data = typeof entry.data === "string" ? enc(entry.data) : entry.data;
+      var nameBytes = enc(entry.name);
+      var crc = crc32(data);
+
+      var local = []
+        .concat(u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(now.time), u16(now.date))
+        .concat(u32(crc), u32(data.length), u32(data.length), u16(nameBytes.length), u16(0));
+      var localBytes = new Uint8Array(local);
+      chunks.push(localBytes, nameBytes, data);
+
+      var cd = []
+        .concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(now.time), u16(now.date))
+        .concat(u32(crc), u32(data.length), u32(data.length), u16(nameBytes.length), u16(0), u16(0))
+        .concat(u16(0), u16(0), u32(0), u32(offset));
+      central.push(new Uint8Array(cd), nameBytes);
+
+      offset += localBytes.length + nameBytes.length + data.length;
+    });
+
+    var cdSize = central.reduce(function (a, b) { return a + b.length; }, 0);
+    var end = []
+      .concat(u32(0x06054b50), u16(0), u16(0), u16(entries.length), u16(entries.length))
+      .concat(u32(cdSize), u32(offset), u16(0));
+
+    return new Blob(chunks.concat(central, [new Uint8Array(end)]), { type: "application/zip" });
+  }
+
+  // entries may carry Blob data (audio); convert before zipping
+  function buildAsync(entries) {
+    return Promise.all(entries.map(function (e) {
+      if (e.data && typeof e.data.arrayBuffer === "function") {
+        return e.data.arrayBuffer().then(function (buf) { return { name: e.name, data: new Uint8Array(buf) }; });
+      }
+      return { name: e.name, data: e.data };
+    })).then(function (ready) { return build(ready); });
+  }
+
+  global.SpeakZip = { build: build, buildAsync: buildAsync, crc32: crc32 };
+})(window);
+
+/* Core: storage, state, recorder with pause detection, scoring, export. */
+(function () {
+  "use strict";
+
+  var APP = { name: "SpeakTest", version: "1.0.0" };
+  var DB_NAME = "speaktest", DB_VER = 1;
+
+  /* ---------------- IndexedDB ---------------- */
+  var dbPromise = null;
+  function db() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise(function (resolve, reject) {
+      var req = indexedDB.open(DB_NAME, DB_VER);
+      req.onupgradeneeded = function () {
+        var d = req.result;
+        if (!d.objectStoreNames.contains("sessions")) d.createObjectStore("sessions", { keyPath: "mode" });
+        if (!d.objectStoreNames.contains("audio")) d.createObjectStore("audio", { keyPath: "key" });
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+    return dbPromise;
+  }
+
+  function tx(store, mode) {
+    return db().then(function (d) { return d.transaction(store, mode).objectStore(store); });
+  }
+
+  function idbPut(store, value) {
+    return tx(store, "readwrite").then(function (s) {
+      return new Promise(function (res, rej) { var r = s.put(value); r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; });
+    });
+  }
+  function idbGet(store, key) {
+    return tx(store, "readonly").then(function (s) {
+      return new Promise(function (res, rej) { var r = s.get(key); r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; });
+    });
+  }
+  function idbAll(store) {
+    return tx(store, "readonly").then(function (s) {
+      return new Promise(function (res, rej) { var r = s.getAll(); r.onsuccess = function () { res(r.result || []); }; r.onerror = function () { rej(r.error); }; });
+    });
+  }
+  function idbClear(store) {
+    return tx(store, "readwrite").then(function (s) {
+      return new Promise(function (res, rej) { var r = s.clear(); r.onsuccess = function () { res(true); }; r.onerror = function () { rej(r.error); }; });
+    });
+  }
+
+  /* ---------------- state ---------------- */
+  var state = {
+    view: "home",
+    modeId: "baseline",
+    step: 0,
+    startedAt: null,
+    stepStartedAt: null,
+    introSection: null,
+    answers: {},
+    takes: {},
+    sectionTimes: {},
+    ratings: { confidence: 0, stuck: 0, feeling: 0, notes: "" },
+    completed: false,
+    transcriptOn: false,
+    lastExport: null
+  };
+
+  function freshState(modeId) {
+    return {
+      mode: modeId, step: 0, startedAt: Date.now(), stepStartedAt: Date.now(),
+      introSection: null, answers: {}, takes: {}, sectionTimes: {},
+      ratings: { confidence: 0, stuck: 0, feeling: 0, notes: "" }, completed: false, updatedAt: Date.now()
+    };
+  }
+
+  function save() {
+    var rec = {
+      mode: state.modeId, step: state.step, startedAt: state.startedAt, stepStartedAt: state.stepStartedAt,
+      introSection: state.introSection, answers: state.answers, takes: state.takes,
+      sectionTimes: state.sectionTimes, ratings: state.ratings, completed: state.completed, updatedAt: Date.now()
+    };
+    return idbPut("sessions", rec);
+  }
+
+  function load(modeId) {
+    return idbGet("sessions", modeId).then(function (rec) {
+      if (!rec) return null;
+      state.modeId = rec.mode; state.step = rec.step || 0; state.startedAt = rec.startedAt;
+      state.stepStartedAt = Date.now(); state.introSection = rec.introSection || null;
+      state.answers = rec.answers || {}; state.takes = rec.takes || {};
+      state.sectionTimes = rec.sectionTimes || {}; state.ratings = rec.ratings || { confidence: 0, stuck: 0, feeling: 0, notes: "" };
+      state.completed = !!rec.completed;
+      return rec;
+    });
+  }
+
+  /* ---------------- steps ---------------- */
+  function mode() { return window.MODES[state.modeId]; }
+
+  function steps() {
+    var out = [];
+    mode().sections.forEach(function (sec) {
+      sec.items.forEach(function (item, i) {
+        out.push({ section: sec, item: item, firstOfSection: i === 0 });
+      });
+    });
+    return out;
+  }
+
+  function currentStep() { return steps()[state.step] || null; }
+
+  function totalPlannedSeconds() {
+    var t = 0;
+    mode().sections.forEach(function (sec) {
+      if (sec.kind === "spoken") sec.items.forEach(function (it) { t += it.seconds || 60; });
+    });
+    return t;
+  }
+
+  /* ---------------- recorder ---------------- */
+  var Rec = {
+    stream: null, mr: null, chunks: [], startedAt: 0, limitSec: 0,
+    analyser: null, ctx: null, ticker: null, buf: null,
+    silenceStart: 0, silenceMs: 0, speechMs: 0, pauses: [], last: 0,
+    onTick: null, onDone: null, error: null
+  };
+
+  function pickMime() {
+    var list = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/ogg;codecs=opus"];
+    for (var i = 0; i < list.length; i++) {
+      if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(list[i])) return list[i];
+    }
+    return "";
+  }
+
+  function extFor(mime) {
+    if (!mime) return "webm";
+    if (mime.indexOf("mp4") >= 0) return "m4a";
+    if (mime.indexOf("ogg") >= 0) return "ogg";
+    return "webm";
+  }
+
+  function ensureStream() {
+    if (Rec.stream && Rec.stream.active) return Promise.resolve(Rec.stream);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return Promise.reject(new Error("This browser has no microphone access. Open the page in Chrome or Safari."));
+    }
+    return navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
+    }).then(function (s) { Rec.stream = s; return s; });
+  }
+
+  function startMeter(stream, onLevel) {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!Rec.ctx) Rec.ctx = new Ctx();
+    if (Rec.ctx.state === "suspended") Rec.ctx.resume();
+    var src = Rec.ctx.createMediaStreamSource(stream);
+    var an = Rec.ctx.createAnalyser();
+    an.fftSize = 1024;
+    src.connect(an);
+    var data = new Uint8Array(an.fftSize);
+    var raf = null;
+    function loop() {
+      an.getByteTimeDomainData(data);
+      var sum = 0;
+      for (var i = 0; i < data.length; i++) { var v = (data[i] - 128) / 128; sum += v * v; }
+      var rms = Math.sqrt(sum / data.length);
+      onLevel(rms);
+      raf = requestAnimationFrame(loop);
+    }
+    loop();
+    return { analyser: an, stop: function () { if (raf) cancelAnimationFrame(raf); } };
+  }
+
+  function startRecording(limitSec, handlers) {
+    return ensureStream().then(function (stream) {
+      var mime = pickMime();
+      var opts = { audioBitsPerSecond: 48000 };
+      if (mime) opts.mimeType = mime;
+      Rec.chunks = [];
+      Rec.mr = new MediaRecorder(stream, opts);
+      Rec.mime = Rec.mr.mimeType || mime || "audio/webm";
+      Rec.startedAt = Date.now();
+      Rec.limitSec = limitSec;
+      Rec.silenceStart = 0; Rec.silenceMs = 0; Rec.speechMs = 0; Rec.pauses = []; Rec.last = Date.now();
+      Rec.onTick = handlers.onTick; Rec.onDone = handlers.onDone; Rec.onLevel = handlers.onLevel;
+
+      Rec.mr.ondataavailable = function (e) { if (e.data && e.data.size) Rec.chunks.push(e.data); };
+      Rec.mr.onstop = function () {
+        var ms = Date.now() - Rec.startedAt;
+        var blob = new Blob(Rec.chunks, { type: Rec.mime });
+        var metrics = {
+          durationMs: ms,
+          pauses: Rec.pauses.length,
+          pauseTotalMs: Math.round(Rec.pauses.reduce(function (a, p) { return a + p; }, 0)),
+          longestPauseMs: Rec.pauses.length ? Math.max.apply(null, Rec.pauses) : 0,
+          speechRatio: ms > 0 ? Math.round((Rec.speechMs / ms) * 100) / 100 : 0
+        };
+        stopTicker();
+        if (Rec.onDone) Rec.onDone(blob, metrics, Rec.error);
+      };
+      Rec.mr.start(1000);
+
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) {
+        if (!Rec.ctx) Rec.ctx = new Ctx();
+        if (Rec.ctx.state === "suspended") Rec.ctx.resume();
+        var src = Rec.ctx.createMediaStreamSource(stream);
+        var an = Rec.ctx.createAnalyser();
+        an.fftSize = 1024;
+        src.connect(an);
+        Rec.analyser = an;
+        Rec.buf = new Uint8Array(an.fftSize);
+      }
+      startTicker();
+      return true;
+    });
+  }
+
+  function startTicker() {
+    stopTicker();
+    Rec.ticker = setInterval(function () {
+      var now = Date.now();
+      var elapsed = now - Rec.startedAt;
+      var level = 0;
+      if (Rec.analyser) {
+        Rec.analyser.getByteTimeDomainData(Rec.buf);
+        var sum = 0;
+        for (var i = 0; i < Rec.buf.length; i++) { var v = (Rec.buf[i] - 128) / 128; sum += v * v; }
+        level = Math.sqrt(sum / Rec.buf.length);
+      }
+      var dt = now - Rec.last; Rec.last = now;
+      if (level < 0.018) {
+        Rec.silenceMs += dt;
+        if (!Rec.silenceStart) Rec.silenceStart = now;
+      } else {
+        Rec.speechMs += dt;
+        if (Rec.silenceStart) {
+          var gap = now - Rec.silenceStart;
+          if (gap >= 400) Rec.pauses.push(gap);
+          Rec.silenceStart = 0;
+        }
+      }
+      if (Rec.onTick) Rec.onTick(elapsed, level);
+      if (elapsed >= Rec.limitSec * 1000) stopRecording(false);
+    }, 100);
+  }
+
+  function stopTicker() { if (Rec.ticker) { clearInterval(Rec.ticker); Rec.ticker = null; } }
+
+  function stopRecording(userStopped) {
+    if (!Rec.mr || Rec.mr.state === "inactive") return;
+    Rec.error = userStopped ? null : "time";
+    try { Rec.mr.stop(); } catch (e) { /* already stopped */ }
+    stopTicker();
+  }
+
+  function cancelRecording() {
+    if (Rec.mr && Rec.mr.state !== "inactive") {
+      Rec.onDone = null;
+      try { Rec.mr.stop(); } catch (e) { /* noop */ }
+    }
+    stopTicker();
+  }
+
+  function releaseMic() {
+    if (Rec.stream) { Rec.stream.getTracks().forEach(function (t) { t.stop(); }); Rec.stream = null; }
+  }
+
+  /* ---------------- optional live transcript ---------------- */
+  var Speech = { rec: null, text: "", running: false };
+
+  function speechAvailable() {
+    return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  }
+
+  function startSpeech() {
+    if (!state.transcriptOn || !speechAvailable()) return;
+    var C = window.SpeechRecognition || window.webkitSpeechRecognition;
+    try {
+      Speech.rec = new C();
+      Speech.rec.lang = "en-IN";
+      Speech.rec.continuous = true;
+      Speech.rec.interimResults = false;
+      Speech.text = "";
+      Speech.rec.onresult = function (e) {
+        for (var i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) Speech.text += e.results[i][0].transcript + " ";
+        }
+      };
+      Speech.rec.onerror = function () { Speech.running = false; };
+      Speech.rec.start();
+      Speech.running = true;
+    } catch (e) { Speech.running = false; }
+  }
+
+  function stopSpeech() {
+    if (Speech.rec && Speech.running) { try { Speech.rec.stop(); } catch (e) { /* noop */ } }
+    Speech.running = false;
+  }
+
+  /* ---------------- scoring ---------------- */
+  function normalize(s) { return String(s || "").toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, " ").trim(); }
+
+  function checkErrorSpot(item, text) {
+    var t = normalize(text);
+    if (!t) return false;
+    var blocked = (item.mustNot || []).some(function (re) { return new RegExp(re, "i").test(t); });
+    if (blocked) return false;
+    var groups = item.accept || [];
+    return groups.some(function (group) {
+      return group.every(function (re) { return new RegExp(re, "i").test(t); });
+    });
+  }
+
+  function scoreAll(modeId) {
+    var m = window.MODES[modeId];
+    var bySection = [], totalCorrect = 0, totalItems = 0;
+    m.sections.forEach(function (sec) {
+      var correct = 0, total = 0;
+      if (sec.kind === "quiz" || sec.kind === "reading") {
+        sec.items.forEach(function (it) {
+          total++;
+          if (Number(state.answers[it.id]) === it.answer) correct++;
+        });
+      } else if (sec.kind === "errorspot") {
+        sec.items.forEach(function (it) {
+          total++;
+          if (checkErrorSpot(it, state.answers[it.id])) correct++;
+        });
+      }
+      if (total) { bySection.push({ id: sec.id, title: sec.title, correct: correct, total: total }); totalCorrect += correct; totalItems += total; }
+    });
+    return {
+      bySection: bySection, totalCorrect: totalCorrect, totalItems: totalItems,
+      percent: totalItems ? Math.round((totalCorrect / totalItems) * 100) : 0
+    };
+  }
+
+  function coverage() {
+    var counts = {};
+    window.DIMENSIONS.forEach(function (d) { counts[d.id] = 0; });
+    mode().sections.forEach(function (sec) {
+      sec.items.forEach(function (it) {
+        (it.tags || []).forEach(function (t) { if (counts[t] != null) counts[t]++; });
+      });
+    });
+    return counts;
+  }
+
+  function stats() {
+    var takes = 0, ms = 0, spokenItems = 0, writtenWords = 0, writtenItems = 0, answered = 0;
+    mode().sections.forEach(function (sec) {
+      sec.items.forEach(function (it) {
+        var list = state.takes[it.id] || [];
+        if (list.length) { spokenItems++; takes += list.length; }
+        list.forEach(function (t) { ms += t.durationMs || 0; });
+        if (sec.kind === "writing" || sec.kind === "errorspot") {
+          var a = state.answers[it.id];
+          if (a && String(a).trim()) { writtenItems++; writtenWords += String(a).trim().split(/\s+/).length; }
+        }
+        if (state.answers[it.id] != null && String(state.answers[it.id]).trim() !== "") answered++;
+      });
+    });
+    return { takes: takes, spokenMs: ms, spokenItems: spokenItems, writtenWords: writtenWords, writtenItems: writtenItems, answered: answered };
+  }
+
+
+  /* ---------------- microphone support ---------------- */
+  function micSupport() {
+    if (!window.isSecureContext) return "insecure";
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return "unsupported";
+    return "ok";
+  }
+
+  function micMessage(kind, err) {
+    var name = err && err.name ? err.name : "";
+    if (kind === "insecure") {
+      return { title: "This page needs a secure link",
+        body: "The microphone only works on an https:// page. Open the live link directly instead of a saved copy of the file." };
+    }
+    if (kind === "unsupported") {
+      return { title: "This browser cannot use the microphone",
+        body: "Open the page in Chrome or Safari itself. Browsers built into other apps (WhatsApp, Instagram, Telegram, Gmail, a QR scanner) usually block the microphone." };
+    }
+    if (name === "NotAllowedError" || name === "PermissionDeniedError" || name === "SecurityError") {
+      return { title: "The microphone is blocked",
+        body: "Tap the padlock or the settings icon next to the web address, set Microphone to Allow, then reload the page. On an iPhone: the aA menu in the address bar, then Website Settings. If the page is open inside another app, copy the link into Chrome or Safari first." };
+    }
+    if (name === "NotFoundError" || name === "DevicesNotFoundError" || name === "OverconstrainedError") {
+      return { title: "No microphone was found",
+        body: "The browser cannot see a microphone. Check that no headset is half-plugged, then reload and try again." };
+    }
+    if (name === "TimeoutError") {
+      return { title: "The microphone did not answer",
+        body: "The page asked and got no reply. Check the permission icon next to the web address, and on Windows check Settings > Privacy > Microphone that Chrome is allowed. Then tap try again." };
+    }
+    if (name === "NotReadableError" || name === "TrackStartError") {
+      return { title: "The microphone is busy",
+        body: "Another app is holding it, usually a call, a voice recorder or another tab. Close that app and tap record again." };
+    }
+    return { title: "The microphone did not start",
+      body: "Reload the page and try once more. If it keeps failing, open the link in Chrome or Safari directly." };
+  }
+
+  /* ---------------- helpers ---------------- */
+  function fmtClock(ms) {
+    var s = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return m + ":" + (r < 10 ? "0" : "") + r;
+  }
+
+  function fmtWords(n) { return n + (n === 1 ? " word" : " words"); }
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function stamp(d) {
+    return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes());
+  }
+
+  window.Core = {
+    APP: APP, state: state, db: db, idbPut: idbPut, idbGet: idbGet, idbAll: idbAll, idbClear: idbClear,
+    save: save, load: load, freshState: freshState, mode: mode, steps: steps, currentStep: currentStep,
+    totalPlannedSeconds: totalPlannedSeconds,
+    Rec: Rec, startRecording: startRecording, stopRecording: stopRecording, cancelRecording: cancelRecording,
+    releaseMic: releaseMic, ensureStream: ensureStream, startMeter: startMeter, extFor: extFor,
+    startSpeech: startSpeech, stopSpeech: stopSpeech, speechAvailable: speechAvailable, Speech: Speech,
+    scoreAll: scoreAll, coverage: coverage, stats: stats, checkErrorSpot: checkErrorSpot,
+    micSupport: micSupport, micMessage: micMessage,
+    fmtClock: fmtClock, fmtWords: fmtWords, stamp: stamp, normalize: normalize
+  };
+})();
+
+/* Course engine: days, steps, timers, scoring, export. No DOM here. */
+(function () {
+  "use strict";
+  var C = window.Core;
+
+  var CS = {
+    phase: "idle",          // idle | overview | run | end
+    day: null,              // day number
+    data: null,             // day json
+    step: 0,
+    answers: {},
+    takes: {},
+    sectionTimes: {},
+    feedback: "",
+    startedAt: null,
+    completedAt: null,
+    stepStartedAt: null,
+    showIntro: null,        // section id whose intro card is showing
+    loadedAt: null
+  };
+
+  var indexCache = null;
+
+  function dayKey(day) { return "day-" + (day < 10 ? "0" : "") + day; }
+
+  /* ---------- content ---------- */
+  function loadIndex() {
+    if (indexCache) return Promise.resolve(indexCache);
+    return fetch("days/index.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("no index"); return r.json(); })
+      .then(function (j) { indexCache = j; return j; })
+      .catch(function () { indexCache = { days: [] }; return indexCache; });
+  }
+
+  function loadDay(day) {
+    return loadIndex().then(function (idx) {
+      var entry = (idx.days || []).filter(function (d) { return Number(d.day) === Number(day); })[0];
+      if (!entry) throw new Error("no content");
+      return fetch(entry.file, { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("no file"); return r.json(); });
+    });
+  }
+
+  /* ---------- steps ---------- */
+  function steps() {
+    if (!CS.data) return [];
+    var out = [];
+    (CS.data.sections || []).forEach(function (sec) {
+      if (sec.kind === "lesson" || sec.kind === "feedback") {
+        out.push({ sec: sec, item: null, first: true });
+      } else {
+        (sec.items || []).forEach(function (item, i) {
+          out.push({ sec: sec, item: item, first: i === 0 });
+        });
+      }
+    });
+    return out;
+  }
+
+  function current() { return steps()[CS.step] || null; }
+
+  function plannedMs(sec) { return Math.round((sec.plannedMinutes || 0) * 60000); }
+
+  function totalPlannedMs() {
+    return (CS.data.sections || []).reduce(function (a, s) { return a + plannedMs(s); }, 0);
+  }
+
+  /* ---------- persistence ---------- */
+  function save() {
+    if (!CS.data) return Promise.resolve();
+    return C.idbPut("sessions", {
+      mode: dayKey(CS.day),
+      kind: "course",
+      day: CS.day,
+      step: CS.step,
+      answers: CS.answers,
+      takes: CS.takes,
+      sectionTimes: CS.sectionTimes,
+      feedback: CS.feedback,
+      startedAt: CS.startedAt,
+      completedAt: CS.completedAt,
+      updatedAt: Date.now()
+    }).catch(function () {});
+  }
+
+  function restore(day) {
+    return C.idbGet("sessions", dayKey(day)).then(function (rec) {
+      if (!rec || rec.kind !== "course") return null;
+      CS.day = day;
+      CS.step = rec.step || 0;
+      CS.answers = rec.answers || {};
+      CS.takes = rec.takes || {};
+      CS.sectionTimes = rec.sectionTimes || {};
+      CS.feedback = rec.feedback || "";
+      CS.startedAt = rec.startedAt || null;
+      CS.completedAt = rec.completedAt || null;
+      return rec;
+    });
+  }
+
+  function progress(day) {
+    return C.idbGet("sessions", dayKey(day)).then(function (rec) {
+      if (!rec || rec.kind !== "course") return { status: "empty" };
+      return {
+        status: rec.completedAt ? "done" : (rec.step ? "progress" : "started"),
+        step: rec.step || 0,
+        takes: Object.keys(rec.takes || {}).length
+      };
+    });
+  }
+
+  function allProgress() {
+    return loadIndex().then(function (idx) {
+      var days = (idx.days || []).map(function (d) { return Number(d.day); });
+      return Promise.all(days.map(function (d) {
+        return progress(d).then(function (p) { return { day: d, info: p }; });
+      }));
+    });
+  }
+
+  /* ---------- scoring ---------- */
+  function checkFix(item, text) {
+    var t = C.normalize(text);
+    if (!t) return false;
+    if ((item.mustNot || []).some(function (re) { return new RegExp(re, "i").test(t); })) return false;
+    var groups = item.accept || [];
+    if (!groups.length) return false;
+    return groups.some(function (g) { return g.every(function (re) { return new RegExp(re, "i").test(t); }); });
+  }
+
+  function scoreDay() {
+    var bySection = [], correct = 0, total = 0;
+    (CS.data.sections || []).forEach(function (sec) {
+      if (sec.kind !== "test") return;
+      var c = 0, t = 0;
+      (sec.items || []).forEach(function (item, i) {
+        var id = itemId(sec, item, i);
+        if (item.type === "mcq") { t++; if (Number(CS.answers[id]) === item.answer) c++; }
+        else if (item.type === "fix") { t++; if (checkFix(item, CS.answers[id])) c++; }
+      });
+      if (t) { bySection.push({ id: sec.id, title: sec.title, correct: c, total: t }); correct += c; total += t; }
+    });
+    return { correct: correct, total: total, percent: total ? Math.round((correct / total) * 100) : 0, bySection: bySection };
+  }
+
+  function itemId(sec, item, i) {
+    return item.id || (sec.id + "-" + (i + 1));
+  }
+
+  function totals() {
+    var takes = 0, ms = 0, words = 0, typed = 0;
+    (CS.data.sections || []).forEach(function (sec) {
+      (sec.items || []).forEach(function (item, i) {
+        var list = CS.takes[itemId(sec, item, i)] || [];
+        takes += list.length;
+        list.forEach(function (t) { ms += t.durationMs || 0; });
+        if (sec.kind === "writing" || sec.kind === "test") {
+          var a = CS.answers[itemId(sec, item, i)];
+          if (a && String(a).trim()) { typed++; words += String(a).trim().split(/\s+/).filter(Boolean).length; }
+        }
+      });
+    });
+    return { takes: takes, speakingMs: ms, typed: typed, words: words };
+  }
+
+  /* ---------- timing ---------- */
+  function tickInto(sectionId) {
+    if (!sectionId) return;
+    var spent = Date.now() - (CS.stepStartedAt || Date.now());
+    CS.sectionTimes[sectionId] = (CS.sectionTimes[sectionId] || 0) + spent;
+    CS.stepStartedAt = Date.now();
+  }
+
+  function sectionRows() {
+    return (CS.data.sections || []).map(function (sec) {
+      var actual = CS.sectionTimes[sec.id] || 0;
+      var plan = plannedMs(sec);
+      return { id: sec.id, title: sec.title, kind: sec.kind, plannedMs: plan, actualMs: actual, deltaMs: actual - plan };
+    });
+  }
+
+  /* ---------- export ---------- */
+  function audioName(sec, item, i, take) {
+    return "audio/" + sec.id + "/" + itemId(sec, item, i) + "-take" + take.take + "." + C.extFor(take.mime);
+  }
+
+  function buildManifest() {
+    var now = new Date();
+    var rows = sectionRows();
+    var score = scoreDay();
+    var tot = totals();
+    var sections = (CS.data.sections || []).map(function (sec) {
+      var row = rows.filter(function (r) { return r.id === sec.id; })[0];
+      var items = (sec.items || []).map(function (item, i) {
+        var id = itemId(sec, item, i);
+        var base = { id: id, measures: item.tags || [] };
+        if (sec.kind === "spoken") {
+          base.prompt = item.prompt || null;
+          base.say = item.say || null;
+          base.plannedSeconds = item.seconds;
+          base.takes = (CS.takes[id] || []).map(function (t) {
+            return {
+              take: t.take, file: audioName(sec, item, i, t), durationMs: t.durationMs,
+              pauses: t.pauses, pauseTotalMs: t.pauseTotalMs, longestPauseMs: t.longestPauseMs,
+              speechRatio: t.speechRatio, transcript: t.transcript || null, recordedAt: new Date(t.at).toISOString()
+            };
+          });
+        } else if (sec.kind === "test") {
+          base.type = item.type;
+          base.question = item.q;
+          if (item.type === "mcq") {
+            var chosen = CS.answers[id];
+            base.options = item.options;
+            base.chosen = chosen == null ? null : item.options[Number(chosen)];
+            base.correctAnswer = item.options[item.answer];
+            base.correct = Number(chosen) === item.answer;
+            base.explanation = item.why || null;
+          } else if (item.type === "fix") {
+            base.answerText = CS.answers[id] || "";
+            base.expected = item.fix || null;
+            base.autoCorrect = checkFix(item, CS.answers[id]);
+          } else {
+            base.answerText = CS.answers[id] || "";
+            base.wordCount = (CS.answers[id] || "").trim() ? String(CS.answers[id]).trim().split(/\s+/).length : 0;
+          }
+        } else {
+          base.question = item.prompt;
+          base.answerText = CS.answers[id] || "";
+          base.wordCount = (CS.answers[id] || "").trim() ? String(CS.answers[id]).trim().split(/\s+/).length : 0;
+        }
+        return base;
+      });
+      return {
+        id: sec.id, title: sec.title, kind: sec.kind,
+        plannedMs: row.plannedMs, actualMs: row.actualMs, deltaMs: row.deltaMs, items: items
+      };
+    });
+
+    return {
+      app: "SpeakTest", kind: "speaktest-day", version: "1.1.0",
+      day: CS.day,
+      title: CS.data.title,
+      focus: CS.data.focus || null,
+      goal: CS.data.goal || null,
+      placeholderContent: !!CS.data.placeholder,
+      exportedAt: now.toISOString(),
+      startedAt: CS.startedAt ? new Date(CS.startedAt).toISOString() : null,
+      completedAt: CS.completedAt ? new Date(CS.completedAt).toISOString() : (CS.completedAt === 0 ? null : now.toISOString()),
+      plannedMinutes: Math.round(totalPlannedMs() / 6000) / 10,
+      actualMinutes: Math.round(rows.reduce(function (a, r) { return a + r.actualMs; }, 0) / 6000) / 10,
+      totals: tot,
+      objective: score,
+      feedback: CS.feedback,
+      sections: sections,
+      notes: "Planned time is the section budget; actual time is measured from the phone. Pauses are silences of 400 ms or more."
+    };
+  }
+
+  function buildScores(man) {
+    var L = [];
+    L.push("# SpeakTest - Day " + man.day + " - scoring sheet");
+    L.push("");
+    L.push("- " + man.title);
+    if (man.focus) L.push("- Focus: " + man.focus);
+    if (man.placeholderContent) L.push("- **Placeholder content** (replace this day file with real content)");
+    L.push("- Exported: " + man.exportedAt);
+    L.push("- Planned: " + man.plannedMinutes + " min · Actual: " + man.actualMinutes + " min");
+    L.push("- Daily test: **" + man.objective.correct + " / " + man.objective.total + " (" + man.objective.percent + "%)**");
+    L.push("");
+    L.push("## Time against plan");
+    L.push("");
+    L.push("| Section | Planned | Actual | Over / under |");
+    L.push("| --- | --- | --- | --- |");
+    man.sections.forEach(function (s) {
+      var p = Math.round(s.plannedMs / 60000 * 10) / 10;
+      var a = Math.round(s.actualMs / 60000 * 10) / 10;
+      var d = Math.round(s.deltaMs / 60000 * 10) / 10;
+      L.push("| " + s.title + " | " + p + " min | " + a + " min | " + (d > 0 ? "+" : "") + d + " min |");
+    });
+    L.push("");
+    L.push("## Daily test");
+    L.push("");
+    man.sections.forEach(function (s) {
+      if (s.kind !== "test") return;
+      s.items.forEach(function (it) {
+        L.push("- **" + it.question + "**");
+        if (it.type === "mcq") L.push("  - answered: " + (it.chosen || "(none)") + " | correct: " + it.correctAnswer + " | " + (it.correct ? "correct" : "wrong"));
+        else if (it.type === "fix") L.push("  - typed: " + (it.answerText || "(empty)") + " | expected: " + (it.expected || "-") + " | auto: " + (it.autoCorrect ? "pass" : "fail"));
+        else L.push("  - typed (" + (it.wordCount || 0) + " words): " + (it.answerText || "(empty)"));
+      });
+    });
+    L.push("");
+    L.push("## Speaking and writing");
+    L.push("");
+    man.sections.forEach(function (s) {
+      if (s.kind === "lesson" || s.kind === "test") return;
+      L.push("### " + s.title);
+      s.items.forEach(function (it) {
+        if (it.takes) {
+          L.push("- **" + (it.prompt || it.say) + "**");
+          if (!it.takes.length) L.push("  - no recording");
+          it.takes.forEach(function (t) {
+            L.push("  - take " + t.take + ": " + (Math.round(t.durationMs / 100) / 10) + " s, " + t.pauses + " pauses, longest " +
+              (Math.round(t.longestPauseMs / 100) / 10) + " s - `" + t.file + "`");
+          });
+        } else if (it.answerText !== undefined) {
+          L.push("- **" + it.question + "** (" + (it.wordCount || 0) + " words)");
+          L.push("  - " + (it.answerText || "(empty)"));
+        }
+      });
+      L.push("");
+    });
+    L.push("## His feedback for the next day");
+    L.push("");
+    L.push(man.feedback ? man.feedback : "(empty)");
+    L.push("");
+    return L.join("\n");
+  }
+
+  function exportDay() {
+    var man = buildManifest();
+    var entries = [
+      { name: "scores.md", data: buildScores(man) },
+      { name: "manifest.json", data: JSON.stringify(man, null, 2) }
+    ];
+    return C.idbAll("audio").then(function (rows) {
+      var prefix = dayKey(CS.day) + "|";
+      var mine = rows.filter(function (r) { return String(r.key).indexOf(prefix) === 0; });
+      var missing = [];
+      man.sections.forEach(function (sec) {
+        (sec.items || []).forEach(function (it) {
+          (it.takes || []).forEach(function (t) {
+            var key = dayKey(CS.day) + "|" + it.id + "|" + t.take;
+            var row = mine.filter(function (r) { return r.key === key; })[0];
+            if (!row || !row.blob) { missing.push(t.file); return; }
+            entries.push({ name: t.file, data: row.blob });
+          });
+        });
+      });
+      if (missing.length) man.missingAudio = missing;
+      return window.SpeakZip.buildAsync(entries).then(function (zip) {
+        return { zip: zip, name: "speaktest-day" + (CS.day < 10 ? "0" : "") + CS.day + "-" + C.stamp(new Date()) + ".zip", entries: entries.length, manifest: man };
+      });
+    });
+  }
+
+  window.Course = {
+    CS: CS,
+    loadIndex: loadIndex,
+    loadDay: loadDay,
+    steps: steps,
+    current: current,
+    plannedMs: plannedMs,
+    totalPlannedMs: totalPlannedMs,
+    save: save,
+    restore: restore,
+    progress: progress,
+    allProgress: allProgress,
+    scoreDay: scoreDay,
+    totals: totals,
+    tickInto: tickInto,
+    sectionRows: sectionRows,
+    itemId: itemId,
+    checkFix: checkFix,
+    buildManifest: buildManifest,
+    buildScores: buildScores,
+    exportDay: exportDay,
+    dayKey: dayKey
+  };
+})();
+
+/* Course UI: day screens, lesson rendering, recorder, navigation. */
+(function () {
+  "use strict";
+  var C = window.Core, K = window.Course, CS = K.CS;
+  var timerHandle = null, meterHandle = null;
+  var micWarm = false;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+  function md(s) {
+    return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>");
+  }
+  function toast(m) { window.UI.toast(m); }
+
+  /* ---------- open a day ---------- */
+  function open(day) {
+    return K.loadDay(day).then(function (data) {
+      CS.data = data;
+      CS.day = Number(day);
+      return K.restore(day);
+    }).then(function (rec) {
+      CS.phase = rec && rec.completedAt ? "end" : (rec && rec.step ? "run" : "overview");
+      if (!rec) { CS.step = 0; CS.answers = {}; CS.takes = {}; CS.sectionTimes = {}; CS.feedback = ""; }
+      if (CS.phase === "run") {
+        var cur = K.steps()[CS.step];
+        CS.showIntro = cur ? cur.sec.id : null;
+      }
+      CS.stepStartedAt = Date.now();
+      render();
+    }).catch(function () {
+      toast("That day has no content yet.");
+    });
+  }
+
+  /* ---------- chrome ---------- */
+  function chips() {
+    var secs = CS.data.sections || [];
+    var curSec = (K.steps()[CS.step] || {}).sec;
+    return '<div class="chips">' + secs.map(function (s) {
+      var state = "todo";
+      if (curSec && s.id === curSec.id) state = "now";
+      else if (curSec && secs.indexOf(s) < secs.indexOf(curSec)) state = "done";
+      return '<span class="chipstep ' + state + '">' + esc(s.title) + '</span>';
+    }).join("") + '</div>';
+  }
+
+  function sectionClock(sec) {
+    if (!sec) return "";
+    var spent = CS.sectionTimes[sec.id] || 0;
+    var plan = K.plannedMs(sec);
+    var over = spent > plan;
+    return '<div class="clockbar"><div class="clockfill" id="clockFill" style="width:' +
+      Math.min(100, Math.round(spent / plan * 100)) + '%;background:' + (over ? "#fbbf24" : "#34d399") + '"></div></div>' +
+      '<div class="clocktext" id="clockText">' + C.fmtClock(spent) + " of " + C.fmtClock(plan) + (over ? " · over plan" : " planned") + '</div>';
+  }
+
+  function liveClock(sec) {
+    if (!sec) return;
+    var spent = (CS.sectionTimes[sec.id] || 0) + (Date.now() - (CS.stepStartedAt || Date.now()));
+    var plan = K.plannedMs(sec);
+    var fill = $("clockFill"), txt = $("clockText");
+    if (fill) {
+      fill.style.width = Math.min(100, Math.round(spent / plan * 100)) + "%";
+      fill.style.background = spent > plan ? "#fbbf24" : "#34d399";
+    }
+    if (txt) txt.textContent = C.fmtClock(spent) + " of " + C.fmtClock(plan) + (spent > plan ? " · over plan" : " planned");
+  }
+
+  function startClock(sec) {
+    stopClock();
+    timerHandle = setInterval(function () { liveClock(sec); }, 1000);
+  }
+  function stopClock() { if (timerHandle) { clearInterval(timerHandle); timerHandle = null; } }
+
+  function setTop() {
+    var line = $("progressline"), fill = $("progresslineFill"), right = $("topbarRight");
+    var st = K.steps();
+    if (CS.phase === "run") {
+      line.hidden = false;
+      fill.style.width = Math.round((CS.step / st.length) * 100) + "%";
+      right.innerHTML = '<span class="chip accent">Day ' + CS.day + '</span>';
+    } else {
+      line.hidden = true;
+      right.innerHTML = CS.data ? '<span class="chip accent">Day ' + CS.day + '</span>' : "";
+    }
+  }
+
+  /* ---------- screens ---------- */
+  function render() {
+    var main = $("main");
+    setTop();
+    stopClock();
+    if (CS.phase === "overview") return renderOverview(main);
+    if (CS.phase === "run") return renderRun(main);
+    return renderEnd(main);
+  }
+
+  function renderOverview(main) {
+    var secs = CS.data.sections || [];
+    var rows = secs.map(function (s, i) {
+      return '<li><span class="num">' + (i + 1) + '</span><span class="sec-name">' + esc(s.title) +
+        '</span><span class="sec-time">' + (s.plannedMinutes || 0) + ' min</span></li>';
+    }).join("");
+    var total = Math.round(K.totalPlannedMs() / 60000);
+    main.innerHTML = '' +
+      '<p class="eyebrow">Day ' + CS.day + ' of 15</p>' +
+      '<h1>' + esc(CS.data.title) + '</h1>' +
+      (CS.data.focus ? '<p class="lead">Focus: ' + esc(CS.data.focus) + '</p>' : '') +
+      (CS.data.goal ? '<div class="card"><h3>By the end of today</h3><p class="small">' + esc(CS.data.goal) + '</p></div>' : '') +
+      (CS.data.placeholder ? '<div class="note">This day is placeholder content. The real lesson arrives once your baseline test is scored.</div>' : '') +
+      '<div class="card"><h3>Today\'s sitting · ' + total + ' minutes</h3><ul class="sectionlist">' + rows + '</ul></div>' +
+      '<button class="btn primary" data-cact="start">Start the day</button>' +
+      '<button class="linkish" data-cact="home">Back to the 15 days</button>';
+  }
+
+  function renderRun(main) {
+    var st = K.steps(), cur = st[CS.step];
+    if (!cur) { CS.phase = "end"; return renderEnd(main); }
+    if (CS.showIntro === cur.sec.id) return renderIntro(main, cur.sec);
+
+    var sec = cur.sec, item = cur.item;
+    var head = '<div class="chips">' + '' + '</div>';
+    var body = chips() + sectionClock(sec);
+
+    if (sec.kind === "lesson") return renderLesson(main, sec);
+    if (sec.kind === "feedback") return renderFeedback(main, sec);
+    if (sec.kind === "spoken") return renderSpoken(main, sec, cur);
+    if (sec.kind === "writing") return renderWriting(main, sec, cur);
+    if (sec.kind === "test") return renderTest(main, sec, cur);
+  }
+
+  function renderIntro(main, sec) {
+    main.innerHTML = chips() +
+      '<p class="eyebrow">' + esc(sec.title) + '</p>' +
+      '<h1>' + esc(sec.title) + '</h1>' +
+      '<p>' + esc(sec.intro || "") + '</p>' +
+      '<div class="card"><div class="kv"><span>Planned</span><span>' + (sec.plannedMinutes || 0) + ' min</span></div>' +
+      (sec.items ? '<div class="kv"><span>Items</span><span>' + sec.items.length + '</span></div>' : '') + '</div>' +
+      '<button class="btn primary" data-cact="begin">Begin ' + esc(sec.title.toLowerCase()) + '</button>';
+  }
+
+  /* ---------- lesson ---------- */
+  function blockHtml(b) {
+    if (b.type === "text") {
+      var parts = String(b.body || "").split("\n").filter(function (l) { return l.trim(); });
+      var html = parts.map(function (l) {
+        if (/^-\s+/.test(l)) return '<li>' + md(l.replace(/^-\s+/, "")) + '</li>';
+        return '<p>' + md(l) + '</p>';
+      }).join("");
+      html = html.replace(/(<li>[\s\S]*?<\/li>)+/g, function (m) { return '<ul class="lessonlist">' + m + '</ul>'; });
+      return '<div class="lblock"><h3>' + esc(b.heading || "") + '</h3>' + html + '</div>';
+    }
+    if (b.type === "callout") {
+      return '<div class="callout ' + esc(b.tone || "tip") + '"><strong>' + esc(b.title || "") + '</strong><p>' + md(b.body || "") + '</p></div>';
+    }
+    if (b.type === "table") {
+      var head = (b.head || []).map(function (h) { return '<th>' + esc(h) + '</th>'; }).join("");
+      var rows = (b.rows || []).map(function (r) {
+        return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join("") + '</tr>';
+      }).join("");
+      return '<div class="lblock"><h3>' + esc(b.title || "") + '</h3><div class="tablewrap"><table class="ltable"><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+    }
+    if (b.type === "phrases") {
+      var items = (b.items || []).map(function (p) {
+        return '<div class="phrase"><div class="ph">' + esc(p.phrase) + '</div><div class="pm">' + esc(p.meaning) + '</div>' +
+          (p.example ? '<div class="pe">“' + esc(p.example) + '”</div>' : '') + '</div>';
+      }).join("");
+      return '<div class="lblock"><h3>' + esc(b.title || "") + '</h3>' + items + '</div>';
+    }
+    if (b.type === "steps") {
+      var lis = (b.items || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("");
+      return '<div class="lblock"><h3>' + esc(b.title || "") + '</h3><ol class="lessonsteps">' + lis + '</ol></div>';
+    }
+    if (b.type === "image") {
+      var svg = b.svg || (b.scene && window.SCENES[b.scene]) || "";
+      return '<figure class="lfig">' + svg + (b.caption ? '<figcaption>' + esc(b.caption) + '</figcaption>' : '') + '</figure>';
+    }
+    return "";
+  }
+
+  function renderLesson(main, sec) {
+    var blocks = (sec.blocks || []).map(blockHtml).join("");
+    main.innerHTML = chips() + sectionClock(sec) +
+      '<p class="eyebrow">' + esc(sec.title) + '</p>' +
+      '<h1 class="lhead">' + esc(sec.title) + '</h1>' +
+      (sec.intro ? '<p class="lead">' + esc(sec.intro) + '</p>' : '') +
+      '<div class="lesson">' + blocks + '</div>' +
+      '<button class="btn primary" data-cact="next">Done reading · next</button>';
+    startClock(sec);
+  }
+
+  /* ---------- spoken ---------- */
+  function renderSpoken(main, sec, cur) {
+    var item = cur.item, id = K.itemId(sec, item, cur.sec.items.indexOf(item));
+    var takes = CS.takes[id] || [];
+    var promptHtml = item.say
+      ? '<p class="eyebrow">Say this</p><p class="prompt-text saytext">' + esc(item.say) + '</p>' + (item.note ? '<div class="hint"><span class="tag">Watch</span><span>' + esc(item.note) + '</span></div>' : '')
+      : '<p class="eyebrow">Speak</p><p class="prompt-text">' + esc(item.prompt) + '</p>' + (item.hint ? '<div class="hint"><span class="tag">Tip</span><span>' + esc(item.hint) + '</span></div>' : '');
+
+    var takesHtml = takes.map(function (t, i) {
+      return '<div class="take"><span class="dot"></span><span class="take-label">Take ' + (i + 1) + '</span>' +
+        '<span class="take-meta">' + C.fmtClock(t.durationMs) + (t.pauses ? " · " + t.pauses + " pause" + (t.pauses === 1 ? "" : "s") : "") + '</span>' +
+        '<button class="play" data-cact="play" data-id="' + esc(id) + '" data-take="' + i + '">Play</button></div>';
+    }).join("");
+
+    var canRecord = takes.length < 2;
+
+    main.innerHTML = chips() + sectionClock(sec) +
+      '<div class="runhead"><span class="sec-title">' + esc(sec.title) + '</span><span class="count">' +
+        (cur.sec.items.indexOf(item) + 1) + ' / ' + sec.items.length + '</span></div>' +
+      '<div class="prompt-card">' + promptHtml + '</div>' +
+      '<div class="recorder">' +
+        '<div class="rec-ring"><svg class="timer" viewBox="0 0 132 132"><circle class="timer-track" cx="66" cy="66" r="60" fill="none" stroke-width="5"/>' +
+        '<circle class="timer-bar" id="timerBar" cx="66" cy="66" r="60" fill="none" stroke-width="5" stroke-dasharray="377" stroke-dashoffset="377"/></svg>' +
+        '<button class="rec-btn" data-cact="rec" id="recBtn" aria-label="Record"><svg class="mic-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4a3 3 0 0 1 3 3v4a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3"/></svg></button>' +
+        '</div>' +
+        '<div class="rec-status" id="recStatus">' + (canRecord
+          ? "Tap to " + (takes.length ? "record again" : "record") + " · up to " + C.fmtClock((item.seconds || 45) * 1000) + (takes.length ? " · 1 re-record left" : " · 1 re-record allowed")
+          : "Both takes used.") + '</div>' +
+        '<div class="meter"><div class="meter-fill" id="recMeter"></div></div>' +
+      '</div>' +
+      '<div id="micError" hidden></div>' +
+      (takesHtml ? '<div class="takes">' + takesHtml + '</div>' : "") +
+      '<button class="btn primary" data-cact="next"' + (takes.length ? "" : " disabled") + '>' +
+        (CS.step + 1 === K.steps().length ? "Finish the day" : "Next") + '</button>' +
+      (takes.length ? "" : '<button class="linkish" data-cact="skip">Skip this one</button>');
+    startClock(sec);
+  }
+
+  /* ---------- writing ---------- */
+  function renderWriting(main, sec, cur) {
+    var item = cur.item, id = K.itemId(sec, item, cur.sec.items.indexOf(item));
+    var val = CS.answers[id] || "";
+    var words = val.trim() ? val.trim().split(/\s+/).filter(Boolean).length : 0;
+    main.innerHTML = chips() + sectionClock(sec) +
+      '<div class="runhead"><span class="sec-title">' + esc(sec.title) + '</span><span class="count">' +
+        (cur.sec.items.indexOf(item) + 1) + ' / ' + sec.items.length + '</span></div>' +
+      '<div class="prompt-card"><p class="prompt-text" style="font-size:19px">' + esc(item.prompt) + '</p></div>' +
+      '<textarea data-canswer="' + esc(id) + '" placeholder="' + esc(item.placeholder || "Type your answer") + '">' + esc(val) + '</textarea>' +
+      '<p class="tiny" style="margin-top:8px">' + words + ' words' + (item.minWords ? " · aim for at least " + item.minWords : "") + '</p>' +
+      '<div class="spacer"></div>' +
+      '<button class="btn primary" data-cact="next">' + (CS.step + 1 === K.steps().length ? "Finish the day" : "Next") + '</button>' +
+      '<button class="linkish" data-cact="skip">Skip this one</button>';
+    startClock(sec);
+  }
+
+  /* ---------- test ---------- */
+  function renderTest(main, sec, cur) {
+    var item = cur.item, idx = cur.sec.items.indexOf(item);
+    var id = K.itemId(sec, item, idx);
+    var val = CS.answers[id];
+    var body = "";
+
+    if (item.type === "mcq") {
+      body = '<div class="prompt-card"><p class="prompt-text" style="font-size:19px">' + esc(item.q) + '</p></div>' +
+        item.options.map(function (o, i) {
+          return '<button class="mode' + (Number(val) === i ? " selected" : "") + '" data-cact="opt" data-id="' + esc(id) + '" data-i="' + i + '">' +
+            '<span class="mode-icon" style="font-size:13px">' + String.fromCharCode(65 + i) + '</span>' +
+            '<span class="mode-body"><span class="mode-title" style="font-size:15px;font-weight:520">' + esc(o) + '</span></span></button>';
+        }).join("");
+    } else {
+      var prompt = item.q;
+      var svg = item.svg || (item.scene && window.SCENES[item.scene]) || "";
+      var words = val && val.trim() ? val.trim().split(/\s+/).filter(Boolean).length : 0;
+      body = '<div class="prompt-card"><p class="prompt-text" style="font-size:19px">' + esc(prompt) + '</p></div>' +
+        (svg ? '<div class="scene">' + svg + '</div>' : '') +
+        '<textarea data-canswer="' + esc(id) + '" placeholder="Type your answer">' + esc(val || "") + '</textarea>' +
+        '<p class="tiny" style="margin-top:8px">' + words + ' words' + (item.minWords ? " · aim for at least " + item.minWords : "") + '</p>';
+    }
+
+    main.innerHTML = chips() + sectionClock(sec) +
+      '<div class="runhead"><span class="sec-title">' + esc(sec.title) + '</span><span class="count">' + (idx + 1) + ' / ' + sec.items.length + '</span></div>' +
+      body +
+      '<div class="spacer"></div>' +
+      '<button class="btn primary" data-cact="next"' + (item.type === "mcq" && val == null ? " disabled" : "") + '>' +
+        (CS.step + 1 === K.steps().length ? "Finish the day" : "Next") + '</button>' +
+      '<button class="linkish" data-cact="skip">Skip this one</button>';
+    startClock(sec);
+  }
+
+  /* ---------- feedback ---------- */
+  function renderFeedback(main, sec) {
+    main.innerHTML = chips() + sectionClock(sec) +
+      '<p class="eyebrow">' + esc(sec.title) + '</p>' +
+      '<h1 class="lhead">' + esc(sec.title) + '</h1>' +
+      '<p class="lead">' + esc(sec.prompt || "") + '</p>' +
+      '<textarea data-cfeedback placeholder="' + esc(sec.placeholder || "One or two lines is enough.") + '">' + esc(CS.feedback || "") + '</textarea>' +
+      '<div class="spacer"></div>' +
+      '<button class="btn primary" data-cact="finish">Finish the day</button>';
+    startClock(sec);
+  }
+
+  /* ---------- end ---------- */
+  function renderEnd(main) {
+    var rows = K.sectionRows();
+    var score = K.scoreDay();
+    var tot = K.totals();
+    var planMin = Math.round(K.totalPlannedMs() / 60000);
+    var actMin = Math.round(rows.reduce(function (a, r) { return a + r.actualMs; }, 0) / 60000);
+
+    var rowHtml = rows.map(function (r) {
+      var d = Math.round(r.deltaMs / 60000 * 10) / 10;
+      return '<div class="kv"><span>' + esc(r.title) + '</span><span>' + Math.round(r.actualMs / 60000 * 10) / 10 + " min" +
+        (d > 0 ? ' <span style="color:#fbbf24">(+' + d + ')</span>' : d < 0 ? ' <span style="color:#34d399">(' + d + ')</span>' : '') + '</span></div>';
+    }).join("");
+
+    main.innerHTML = '' +
+      '<p class="eyebrow">Day ' + CS.day + ' complete</p>' +
+      '<h1>Done for today.</h1>' +
+      '<div class="card"><h3>Time against plan</h3>' +
+        '<div class="kv"><span>Planned</span><span>' + planMin + ' min</span></div>' +
+        '<div class="kv"><span>Actual</span><span>' + actMin + ' min</span></div>' + rowHtml + '</div>' +
+      '<div class="card"><h3>Daily test</h3>' +
+        '<div class="kv"><span>Score</span><span>' + score.correct + ' / ' + score.total + ' · ' + score.percent + '%</span></div>' +
+        score.bySection.map(function (s) { return '<div class="kv"><span>' + esc(s.title) + '</span><span>' + s.correct + ' / ' + s.total + '</span></div>'; }).join("") +
+      '</div>' +
+      '<div class="card"><h3>What you did</h3>' +
+        '<div class="kv"><span>Recordings</span><span>' + tot.takes + '</span></div>' +
+        '<div class="kv"><span>Speaking time</span><span>' + C.fmtClock(tot.speakingMs) + '</span></div>' +
+        '<div class="kv"><span>Typed answers</span><span>' + tot.typed + ' · ' + tot.words + ' words</span></div>' +
+      '</div>' +
+      '<button class="btn primary" data-cact="export">Export day ' + CS.day + '</button>' +
+      '<p class="tiny" style="margin:10px 0 18px;text-align:center">One zip: audio, answers, timings, score, feedback.</p>' +
+      '<div class="btn-row"><button class="btn ghost" data-cact="home">Home</button></div>';
+  }
+
+  /* ---------- recording ---------- */
+
+  function resetRecButton() {
+    var b = $("recBtn");
+    if (!b) return;
+    b.classList.remove("recording");
+    b.classList.remove("starting");
+    b.disabled = false;
+    b.innerHTML = '<svg class="mic-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4a3 3 0 0 1 3 3v4a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3"/></svg>';
+    var st = $("recStatus");
+    if (st) { st.classList.add("warn"); st.textContent = "Microphone not started."; }
+  }
+
+  function showMicError(err) {
+    var m = C.micMessage(C.micSupport(), err);
+    var panel = $("micError");
+    var st = $("recStatus");
+    if (st) { st.classList.add("warn"); st.textContent = m.title; }
+    if (!panel) { toast(m.title); return; }
+    panel.hidden = false;
+    panel.innerHTML = '<div class="micerror">' +
+      '<div class="me-title">' + esc(m.title) + '</div>' +
+      '<div class="me-body">' + esc(m.body) + '</div>' +
+      '<button class="btn small" data-cact="retry-mic">Try the microphone again</button></div>';
+  }
+
+  function beginRecord() {
+    var st = K.steps(), cur = st[CS.step];
+    if (!cur || cur.sec.kind !== "spoken") return;
+    var item = cur.item, id = K.itemId(cur.sec, item, cur.sec.items.indexOf(item));
+    if ((CS.takes[id] || []).length >= 2) { toast("Both takes are used."); return; }
+
+    var btn = $("recBtn");
+    var panel = $("micError");
+    if (panel) { panel.hidden = true; panel.innerHTML = ""; }
+    var st0 = $("recStatus");
+    if (st0) { st0.classList.remove("warn"); st0.innerHTML = "<b>Opening the microphone…</b>"; }
+    if (btn) { btn.classList.add("starting"); btn.disabled = true; }
+    var micGuard = setTimeout(function () {
+      if (!(C.Rec.mr && C.Rec.mr.state === "recording")) {
+        resetRecButton();
+        showMicError({ name: "TimeoutError" });
+      }
+    }, 12000);
+    window.__micGuard = micGuard;
+    try { C.startSpeech(); } catch (e) { /* transcript is optional */ }
+    C.startRecording(item.seconds || 45, {
+      onTick: function (elapsed, level) {
+        var rb = $("recBtn");
+        if (window.__micGuard) { clearTimeout(window.__micGuard); window.__micGuard = null; }
+        if (rb && rb.classList.contains("starting")) {
+          rb.classList.remove("starting");
+          rb.disabled = false;
+          rb.classList.add("recording");
+          rb.innerHTML = '<span class="stop-square"></span>';
+        }
+        var bar = $("timerBar");
+        if (bar) {
+          var frac = Math.min(1, elapsed / ((item.seconds || 45) * 1000));
+          bar.setAttribute("stroke-dashoffset", String(377 * frac));
+          bar.style.stroke = frac > 0.85 ? "#fbbf24" : "#34d399";
+        }
+        var s = $("recStatus");
+        if (s) s.innerHTML = "<b>Recording</b> " + C.fmtClock(elapsed) + " · " + C.fmtClock(Math.max(0, (item.seconds || 45) * 1000 - elapsed)) + " left";
+        var m = $("recMeter");
+        if (m) m.style.width = Math.min(100, Math.round(level * 380)) + "%";
+      },
+      onDone: function (blob, metrics, err) { finishRecord(cur, id, blob, metrics, err); }
+    }).catch(function (e) {
+      if (window.__micGuard) { clearTimeout(window.__micGuard); window.__micGuard = null; }
+      resetRecButton();
+      showMicError(e);
+    });
+  }
+
+  function finishRecord(cur, id, blob, metrics, err) {
+    C.stopSpeech();
+    var list = CS.takes[id] || [];
+    var take = list.length + 1;
+    var rec = {
+      take: take, durationMs: metrics.durationMs, at: Date.now(), mime: blob.type || "audio/webm",
+      pauses: metrics.pauses, pauseTotalMs: metrics.pauseTotalMs, longestPauseMs: metrics.longestPauseMs,
+      speechRatio: metrics.speechRatio, size: blob.size, transcript: C.Speech.text ? C.Speech.text.trim() : ""
+    };
+    C.idbPut("audio", { key: K.dayKey(CS.day) + "|" + id + "|" + take, blob: blob, mime: rec.mime }).then(function () {
+      list.push(rec);
+      CS.takes[id] = list;
+      return K.save();
+    }).then(function () {
+      render();
+      toast(err === "time" ? "Time was up, so it stopped." : "Take " + take + " saved.");
+    });
+  }
+
+  function playTake(id, index) {
+    var rec = (CS.takes[id] || [])[index];
+    if (!rec) return;
+    C.idbGet("audio", K.dayKey(CS.day) + "|" + id + "|" + rec.take).then(function (row) {
+      if (!row || !row.blob) return toast("That recording is missing.");
+      var url = URL.createObjectURL(row.blob);
+      var a = new Audio(url);
+      a.play().catch(function () {});
+      a.onended = function () { URL.revokeObjectURL(url); };
+    });
+  }
+
+  /* ---------- navigation ---------- */
+  function next() {
+    var cur = K.steps()[CS.step];
+    if (cur) K.tickInto(cur.sec.id);
+    CS.step += 1;
+    var nx = K.steps()[CS.step];
+    if (!nx) return finishDay();
+    CS.showIntro = nx.first ? nx.sec.id : null;
+    K.save().then(render);
+  }
+
+  function finishDay() {
+    K.tickInto((K.steps()[CS.step - 1] || {}).sec ? K.steps()[CS.step - 1].sec.id : null);
+    CS.phase = "end";
+    CS.completedAt = Date.now();
+    K.save().then(render);
+  }
+
+  function exportDay() {
+    K.exportDay().then(function (res) {
+      var url = URL.createObjectURL(res.zip);
+      var a = document.createElement("a");
+      a.href = url; a.download = res.name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+      toast("Exported " + res.name);
+    }).catch(function (e) { toast("Export failed: " + (e && e.message ? e.message : "unknown")); });
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-cact]");
+    if (!t) return;
+    var act = t.getAttribute("data-cact");
+
+    if (act === "start") {
+      CS.phase = "run";
+      CS.startedAt = CS.startedAt || Date.now();
+      CS.stepStartedAt = Date.now();
+      var first = K.steps()[0];
+      CS.showIntro = first ? first.sec.id : null;
+      K.save().then(render);
+      return;
+    }
+    if (act === "begin") { CS.showIntro = null; CS.stepStartedAt = Date.now(); K.save().then(render); return; }
+    if (act === "home") { CS.phase = "idle"; window.UI.render(); return; }
+    if (act === "next") { next(); return; }
+    if (act === "skip") { next(); return; }
+    if (act === "finish") { finishDay(); return; }
+    if (act === "export") { exportDay(); return; }
+    if (act === "retry-mic") {
+      var p = $("micError");
+      if (p) { p.hidden = true; p.innerHTML = ""; }
+      var st = $("recStatus");
+      if (st) st.classList.remove("warn");
+      beginRecord();
+      return;
+    }
+
+    if (act === "rec") {
+      if (C.Rec.mr && C.Rec.mr.state === "recording") C.stopRecording(true);
+      else beginRecord();
+      return;
+    }
+    if (act === "play") { playTake(t.getAttribute("data-id"), Number(t.getAttribute("data-take"))); return; }
+    if (act === "opt") {
+      CS.answers[t.getAttribute("data-id")] = Number(t.getAttribute("data-i"));
+      K.save().then(render);
+      return;
+    }
+  });
+
+  document.addEventListener("input", function (e) {
+    var ta = e.target.closest("[data-canswer]");
+    if (ta) { CS.answers[ta.getAttribute("data-canswer")] = ta.value; K.save(); return; }
+    var fb = e.target.closest("[data-cfeedback]");
+    if (fb) { CS.feedback = fb.value; clearTimeout(window.__cs); window.__cs = setTimeout(function () { K.save(); }, 400); }
+  });
+
+  window.CourseUI = { open: open, render: render };
+})();
+
+/* UI: screens, recorder controls, navigation. */
+(function () {
+  "use strict";
+  var C = window.Core, S = C.state;
+  var main, toastEl, toastTimer = null;
+  var meterStop = null, micStreamReady = false, micTest = null, wakeLock = null;
+  var saveTimer = null, uiTick = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+  }
+
+  function debounceSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { C.save().catch(function () {}); }, 350);
+  }
+
+  /* ---------------- chrome ---------------- */
+  function setChrome() {
+    var right = $("topbarRight");
+    var line = $("progressline"), fill = $("progresslineFill");
+    if (S.view === "run") {
+      var st = C.steps(), cur = st[S.step];
+      var pct = Math.round((S.step / st.length) * 100);
+      line.hidden = false;
+      fill.style.width = pct + "%";
+      right.innerHTML = '<span class="chip">' + (S.step + 1) + " / " + st.length + "</span>";
+    } else if (S.view === "mic") {
+      line.hidden = true;
+      right.innerHTML = '<span class="chip">Mic check</span>';
+    } else {
+      line.hidden = true;
+      right.innerHTML = "";
+    }
+  }
+
+  /* ---------------- home ---------------- */
+  function renderHome(sessions) {
+    var base = sessions.baseline;
+    var baseMeta = "Not started yet";
+    if (base && base.completed) baseMeta = "Finished";
+    else if (base && base.step) baseMeta = "Paused at item " + (base.step + 1) + " of " + totalItems("baseline");
+    var baseCount = base ? Object.keys(base.takes || {}).length : 0;
+
+    var bars = "", cards = "";
+    for (var d = 1; d <= 15; d++) {
+      var nn = (d < 10 ? "0" : "") + d;
+      bars += '<span class="bar"></span>';
+      cards += '<button class="daycard" data-act="day" data-day="' + d + '">' +
+        '<span class="dc-top"><span class="dc-num">' + nn + '</span><span class="dc-badge">Soon</span></span>' +
+        '<span class="dc-title">Day ' + d + '</span>' +
+        '<span class="dc-sub">Not written yet</span>' +
+        '</button>';
+    }
+
+    main.innerHTML = '' +
+      '<div class="hero">' +
+        '<p class="hero-kicker">15-day speaking program</p>' +
+        '<h1>Fifteen days to speak better.</h1>' +
+        '<p class="hero-sub">One sitting a day. A short lesson, a drill, speaking, writing, and a ten-minute test on what you just learned.</p>' +
+      '</div>' +
+      micBanner() +
+      '<div class="strip">' +
+        '<div class="strip-head"><span>Your progress</span><span class="strip-count">0 of 15 days</span></div>' +
+        '<div class="strip-bars">' + bars + '</div>' +
+      '</div>' +
+      '<button class="baseline" data-act="start">' +
+        '<span class="bl-left">' +
+          '<span class="bl-tag">Start here</span>' +
+          '<span class="bl-title">Baseline test</span>' +
+          '<span class="bl-sub">One hour, spoken and written. It sets your starting score and the course is built from it.</span>' +
+          '<span class="bl-meta">' + esc(baseMeta) + ' · ' + baseCount + ' prompt' + (baseCount === 1 ? "" : "s") + ' recorded</span>' +
+        '</span>' +
+        '<span class="bl-go">' + (base && (base.step || base.completed) ? "Continue" : "Begin") + '</span>' +
+      '</button>' +
+      '<div class="dayhead">' +
+        '<h2>The 15 days</h2>' +
+        '<p class="tiny">Day 1 opens here once the baseline is scored.</p>' +
+      '</div>' +
+      '<div class="daygrid">' + cards + '</div>' +
+      '<div class="card" style="margin-top:22px">' +
+        '<h3>Settings</h3>' +
+        '<div class="kv"><span>Live transcript</span><span>' + (S.transcriptOn ? "On" : "Off") + '</span></div>' +
+        '<p class="tiny" style="margin:8px 0 12px">' + (C.speechAvailable()
+          ? "Off by default. Turning it on sends that audio to the browser's speech service. Leave it off to keep everything on the phone."
+          : "Not available in this browser. Every recording and timing still goes into the export.") + '</p>' +
+        '<button class="btn ghost small" data-act="toggle-transcript"' + (C.speechAvailable() ? "" : " disabled") + '>' +
+          (S.transcriptOn ? "Turn transcript off" : "Turn transcript on") + '</button>' +
+      '</div>' +
+      (base ? '<div class="card"><h3>Your data</h3>' +
+        '<p class="tiny">Recordings stay in this browser until you export or delete them.</p>' +
+        '<button class="btn danger small" data-act="clear-all">Delete all recordings</button></div>' : '');
+    setChrome();
+    decorateDays();
+  }
+
+  function decorateDays() {
+    if (!window.Course) return;
+    window.Course.loadIndex().then(function (idx) {
+      var have = {};
+      (idx.days || []).forEach(function (d) { have[Number(d.day)] = d; });
+      document.querySelectorAll(".daycard").forEach(function (card) {
+        var n = Number(card.getAttribute("data-day"));
+        var entry = have[n];
+        var badge = card.querySelector(".dc-badge");
+        var sub = card.querySelector(".dc-sub");
+        if (entry) {
+          card.classList.add("live");
+          if (badge) badge.textContent = "Open";
+          if (sub) sub.textContent = entry.focus || entry.title || "Ready";
+        }
+      });
+      return window.Course.allProgress();
+    }).then(function (list) {
+      var done = 0, live = 0;
+      (list || []).forEach(function (p) {
+        var card = document.querySelector('.daycard[data-day="' + p.day + '"]');
+        if (p.info && p.info.status === "done") {
+          done++;
+          if (card) { card.classList.add("done"); var b = card.querySelector(".dc-badge"); if (b) b.textContent = "Done"; }
+        } else if (p.info && p.info.status !== "empty") {
+          if (card) { card.classList.add("started"); var b2 = card.querySelector(".dc-badge"); if (b2) b2.textContent = "Resume"; }
+        }
+      });
+      var count = document.querySelector(".strip-count");
+      if (count) count.textContent = done + " of 15 days";
+      var bars = document.querySelectorAll(".strip-bars .bar");
+      for (var i = 0; i < done && i < bars.length; i++) {
+        bars[i].style.background = "linear-gradient(90deg,#3ee0a7,#2bc48d)";
+      }
+    }).catch(function () {});
+  }
+
+  function totalItems(modeId) {
+    var n = 0;
+    window.MODES[modeId].sections.forEach(function (s) { n += s.items.length; });
+    return n;
+  }
+
+  /* ---------------- mic check ---------------- */
+  function renderMic() {
+    main.innerHTML = '' +
+      '<p class="eyebrow">Before you start</p>' +
+      '<h1>Mic check</h1>' + micBanner() +
+      '<p>Find a quiet room. Sit comfortably. Hold the phone about a hand away from your mouth and speak at your normal volume, not louder.</p>' +
+      '<div class="card">' +
+        '<div class="meter"><div class="meter-fill" id="meterFill"></div></div>' +
+        '<p class="small" id="micStatus">Tap below to allow the microphone.</p>' +
+        '<button class="btn primary" data-act="mic-allow" id="micAllow">Allow microphone</button>' +
+        '<div id="micTestWrap"></div>' +
+      '</div>' +
+      '<div id="micError" hidden></div>' +
+      '<button class="btn" data-act="mic-continue" id="micContinue" disabled>Continue to the test</button>' +
+      '<p class="tiny" style="margin-top:12px">The test takes about an hour. You can stop at any point and come back; everything is saved as you go.</p>';
+    setChrome();
+  }
+
+  function watchLevel() {
+    var st0 = $("micStatus");
+    if (st0) { st0.className = "small"; st0.textContent = "Waiting for the microphone…"; }
+    var allowBtn = $("micAllow");
+    if (allowBtn) allowBtn.disabled = true;
+    var waited = setTimeout(function () {
+      if (!micStreamReady) showMicError({ name: "TimeoutError" });
+    }, 10000);
+    C.ensureStream().then(function (stream) {
+      clearTimeout(waited);
+      micStreamReady = true;
+      if (meterStop) meterStop.stop();
+      meterStop = C.startMeter(stream, function (rms) {
+        var fill = $("meterFill");
+        if (fill) fill.style.width = Math.min(100, Math.round(rms * 380)) + "%";
+      });
+      var st = $("micStatus");
+      if (st) st.textContent = "Microphone is live. Say a sentence and watch the bar move.";
+      var allow = $("micAllow");
+      if (allow) allow.style.display = "none";
+      var wrap = $("micTestWrap");
+      if (wrap && !$("micTestBtn")) {
+        wrap.innerHTML = '<div class="spacer"></div><button class="btn small" data-act="mic-test" id="micTestBtn">Record a 6-second test</button><div id="micPlay"></div>';
+      }
+      var cont = $("micContinue");
+      if (cont) cont.disabled = false;
+    }).catch(function (e) {
+      clearTimeout(waited);
+      var allow2 = $("micAllow");
+      if (allow2) allow2.disabled = false;
+      showMicError(e);
+    });
+  }
+
+  /* ---------------- section intro ---------------- */
+  function renderIntro(sec) {
+    var idx = C.mode().sections.indexOf(sec) + 1;
+    var isSpoken = sec.kind === "spoken";
+    main.innerHTML = '' +
+      '<p class="eyebrow">Section ' + idx + ' of ' + C.mode().sections.length + '</p>' +
+      '<h1>' + esc(sec.title) + '</h1>' +
+      '<p>' + esc(sec.intro || "") + '</p>' +
+      '<div class="card">' +
+        '<div class="kv"><span>Items</span><span>' + sec.items.length + '</span></div>' +
+        '<div class="kv"><span>Type</span><span>' + (isSpoken ? "Spoken" : sec.kind === "writing" || sec.kind === "errorspot" ? "Typed" : "Multiple choice") + '</span></div>' +
+        (isSpoken ? '<div class="kv"><span>Time</span><span>' + C.fmtClock(sec.items.reduce(function (a, i) { return a + (i.seconds || 60); }, 0) * 1000) + '</span></div>' : '') +
+      '</div>' +
+      '<button class="btn primary" data-act="begin-section">Begin section</button>';
+    setChrome();
+  }
+
+  /* ---------------- run ---------------- */
+  function renderRun() {
+    var cur = C.currentStep();
+    if (!cur) { S.view = "end"; return window.End.render(); }
+    var sec = cur.section, item = cur.item;
+    if (S.introSection === sec.id) return renderIntro(sec);
+
+    if (sec.kind === "spoken") return renderSpoken(sec, item);
+    return renderTyped(sec, item);
+  }
+
+  function head(sec, item, idxInSection) {
+    var st = C.steps();
+    return '<div class="runhead"><span class="sec-title">' + esc(sec.title) + '</span>' +
+      '<span class="count">' + (S.step + 1) + " / " + st.length + '</span></div>';
+  }
+
+  function renderSpoken(sec, item) {
+    var takes = S.takes[item.id] || [];
+    var body = "";
+
+    if (item.grammar) {
+      body += '<p class="eyebrow">Say the correct version</p><p class="grammar-wrong">' + esc(item.grammar) + '</p>';
+      if (takes.length) body += '<div class="model-answer"><b>Model answer:</b> ' + esc(item.fix) + '<br><span class="tiny">For your own check. Take 1 is what gets marked.</span></div>';
+    } else {
+      body += '<p class="eyebrow">' + (item.scene ? "Describe" : item.passage ? "Read aloud" : "Prompt") + '</p>';
+      if (item.noPrep && !takes.length) {
+        body += '<p class="prompt-text">Sixty seconds on a topic you have not seen yet. Press start and the topic appears.</p>';
+      } else {
+        body += '<p class="prompt-text">' + esc(item.prompt) + '</p>';
+      }
+      if (item.passage) body += '<div class="passage">' + esc(item.passage) + '</div>';
+      if (item.scene) body += '<div class="scene">' + (window.SCENES[item.scene] || "") + '</div>';
+    }
+
+    var hint = item.hint ? '<div class="hint"><span class="tag">Tip</span><span>' + esc(item.hint) + '</span></div>' : "";
+
+    var takesHtml = takes.map(function (t, i) {
+      var paused = t.pauses ? " · " + t.pauses + " pause" + (t.pauses === 1 ? "" : "s") : "";
+      return '<div class="take"><span class="dot"></span><span class="take-label">Take ' + (i + 1) + '</span>' +
+        '<span class="take-meta">' + C.fmtClock(t.durationMs) + paused + '</span>' +
+        '<button class="play" data-act="play" data-key="' + esc(item.id) + '" data-take="' + i + '">Play</button></div>';
+    }).join("");
+
+    var canRecord = takes.length < 2;
+    var btnLabel = takes.length ? "Re-record" : "Record";
+
+    main.innerHTML = head(sec, item) +
+      '<div class="prompt-card">' + body + '</div>' + hint +
+      '<div class="recorder">' +
+        '<div class="rec-ring">' +
+          '<svg class="timer" viewBox="0 0 132 132"><circle class="timer-track" cx="66" cy="66" r="60" fill="none" stroke-width="5"/>' +
+          '<circle class="timer-bar" id="timerBar" cx="66" cy="66" r="60" fill="none" stroke-width="5" stroke-dasharray="377" stroke-dashoffset="377"/></svg>' +
+          '<button class="rec-btn" data-act="rec" id="recBtn" aria-label="' + btnLabel + '">' +
+            '<svg class="mic-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4a3 3 0 0 1 3 3v4a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3"/></svg>' +
+          '</button>' +
+        '</div>' +
+        '<div class="rec-status" id="recStatus">' + (canRecord
+          ? "Tap to " + (takes.length ? "record again" : "record") + " · up to " + C.fmtClock(item.seconds * 1000) + (takes.length ? " · 1 re-record left" : " · 1 re-record allowed")
+          : "Both takes used. Move on when ready.") + '</div>' +
+        '<div class="meter"><div class="meter-fill" id="recMeter"></div></div>' +
+      '</div>' +
+      '<div id="micError" hidden></div>' +
+      (takesHtml ? '<div class="takes">' + takesHtml + '</div>' : "") +
+      '<button class="btn primary" data-act="next"' + (takes.length ? "" : " disabled") + '>' +
+        (S.step + 1 === C.steps().length ? "Finish the test" : "Next") + '</button>' +
+      (takes.length ? "" : '<button class="linkish" data-act="skip">Skip this prompt</button>');
+
+    setChrome();
+  }
+
+  function renderTyped(sec, item) {
+    var isQuiz = sec.kind === "quiz" || sec.kind === "reading";
+    var val = S.answers[item.id];
+    var body = "";
+
+    if (sec.kind === "reading" && sec.passage) {
+      body += '<div class="card"><p class="eyebrow">Passage</p><p class="small" style="color:#d3e0ee">' + esc(sec.passage) + '</p></div>';
+    }
+
+    if (isQuiz) {
+      var opts = item.options.map(function (o, i) {
+        return '<button class="mode' + (Number(val) === i ? " selected" : "") + '" data-act="opt" data-i="' + i + '">' +
+          '<span class="mode-icon" style="font-size:13px">' + String.fromCharCode(65 + i) + '</span>' +
+          '<span class="mode-body"><span class="mode-title" style="font-size:15px;font-weight:520">' + esc(o) + '</span></span>' +
+          '</button>';
+      }).join("");
+      body += '<div class="prompt-card"><p class="prompt-text" style="font-size:19px">' + esc(item.q) + '</p></div>' + opts;
+    } else {
+      var words = val ? String(val).trim().split(/\s+/).filter(Boolean).length : 0;
+      body += '<div class="prompt-card">' +
+        (sec.kind === "errorspot" ? '<p class="eyebrow">Correct this sentence</p><p class="grammar-wrong" style="font-size:19px">' + esc(item.wrong) + '</p>' : '<p class="prompt-text" style="font-size:19px">' + esc(item.prompt) + '</p>') +
+        '</div>' +
+        '<textarea data-answer="' + esc(item.id) + '" placeholder="' + esc(item.placeholder || "Type your answer here") + '">' + esc(val || "") + '</textarea>' +
+        '<p class="tiny" style="margin-top:8px">' + words + ' words' +
+          (item.minWords ? " · aim for at least " + item.minWords : "") + '</p>';
+    }
+
+    main.innerHTML = head(sec, item) + body +
+      '<div class="spacer"></div>' +
+      '<button class="btn primary" data-act="next"' + (isQuiz && val == null ? " disabled" : "") + '>' +
+        (S.step + 1 === C.steps().length ? "Finish the test" : "Next") + '</button>' +
+      '<button class="linkish" data-act="skip">Skip this one</button>';
+    setChrome();
+  }
+
+  /* ---------------- recording control ---------------- */
+
+  function resetRecButton() {
+    var b = $("recBtn");
+    if (!b) return;
+    b.classList.remove("recording");
+    b.classList.remove("starting");
+    b.disabled = false;
+    b.innerHTML = '<svg class="mic-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4a3 3 0 0 1 3 3v4a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3"/></svg>';
+    var st = $("recStatus");
+    if (st) { st.classList.add("warn"); st.textContent = "Microphone not started."; }
+  }
+
+  function showMicError(err) {
+    var m = C.micMessage(C.micSupport(), err);
+    var panel = $("micError");
+    var st = $("recStatus");
+    if (st) { st.classList.add("warn"); st.textContent = m.title; }
+    var st2 = $("micStatus");
+    if (st2) { st2.classList.add("warn"); st2.textContent = m.title; }
+    var allowAgain = $("micAllow");
+    if (allowAgain) allowAgain.disabled = false;
+    if (!panel) { toast(m.title); return; }
+    panel.hidden = false;
+    panel.innerHTML = '<div class="micerror">' +
+      '<div class="me-title">' + esc(m.title) + '</div>' +
+      '<div class="me-body">' + esc(m.body) + '</div>' +
+      '<button class="btn small" data-act="retry-mic">Try the microphone again</button></div>';
+  }
+
+  function micBanner() {
+    var kind = C.micSupport();
+    if (kind === "ok") return "";
+    var m = C.micMessage(kind, null);
+    return '<div class="note"><strong>' + esc(m.title) + '</strong><br>' + esc(m.body) + '</div>';
+  }
+
+  function beginRecording() {
+    var cur = C.currentStep();
+    if (!cur || cur.section.kind !== "spoken") return;
+    var item = cur.item;
+    if ((S.takes[item.id] || []).length >= 2) { toast("Both takes are used for this prompt."); return; }
+
+    var btn = $("recBtn");
+    var panel = $("micError");
+    if (panel) { panel.hidden = true; panel.innerHTML = ""; }
+    var status0 = $("recStatus");
+    if (status0) { status0.classList.remove("warn"); status0.innerHTML = "<b>Opening the microphone…</b>"; }
+    if (btn) { btn.classList.add("starting"); btn.disabled = true; }
+    if (item.noPrep) {
+      var pEl = document.querySelector(".prompt-text");
+      if (pEl) pEl.textContent = item.prompt;
+    }
+    var status = $("recStatus");
+    if (status) status.classList.remove("warn");
+
+    var micGuard = setTimeout(function () {
+      if (!(C.Rec.mr && C.Rec.mr.state === "recording")) {
+        resetRecButton();
+        showMicError({ name: "TimeoutError" });
+      }
+    }, 12000);
+    window.__micGuard = micGuard;
+    try { C.startSpeech(); } catch (e) { /* transcript is optional */ }
+    C.startRecording(item.seconds, {
+      onTick: function (elapsed, level) {
+        var rb = $("recBtn");
+        if (window.__micGuard) { clearTimeout(window.__micGuard); window.__micGuard = null; }
+        if (rb && rb.classList.contains("starting")) {
+          rb.classList.remove("starting");
+          rb.disabled = false;
+          rb.classList.add("recording");
+          rb.innerHTML = '<span class="stop-square"></span>';
+        }
+        var bar = $("timerBar");
+        if (bar) {
+          var frac = Math.min(1, elapsed / (item.seconds * 1000));
+          bar.setAttribute("stroke-dashoffset", String(377 * frac));
+          bar.style.stroke = frac > 0.85 ? "#fbbf24" : "#34d399";
+        }
+        var st = $("recStatus");
+        if (st) {
+          var left = Math.max(0, item.seconds - Math.floor(elapsed / 1000));
+          st.innerHTML = "<b>Recording</b> " + C.fmtClock(elapsed) + " · " + C.fmtClock(left * 1000) + " left";
+        }
+        var m = $("recMeter");
+        if (m) m.style.width = Math.min(100, Math.round(level * 380)) + "%";
+      },
+      onDone: function (blob, metrics, err) {
+        C.stopSpeech();
+        finishRecording(item, blob, metrics, err);
+      }
+    }).catch(function (e) {
+      if (window.__micGuard) { clearTimeout(window.__micGuard); window.__micGuard = null; }
+      resetRecButton();
+      showMicError(e);
+    });
+  }
+
+  function finishRecording(item, blob, metrics, err) {
+    var list = S.takes[item.id] || [];
+    var takeNo = list.length + 1;
+    var key = S.modeId + "|" + item.id + "|" + takeNo;
+    var rec = {
+      take: takeNo, durationMs: metrics.durationMs, at: Date.now(), mime: blob.type || "audio/webm",
+      pauses: metrics.pauses, pauseTotalMs: metrics.pauseTotalMs, longestPauseMs: metrics.longestPauseMs,
+      speechRatio: metrics.speechRatio, size: blob.size,
+      transcript: C.Speech.text ? C.Speech.text.trim() : ""
+    };
+    C.idbPut("audio", { key: key, blob: blob, mime: rec.mime }).then(function () {
+      list.push(rec);
+      S.takes[item.id] = list;
+      return C.save();
+    }).then(function () {
+      render();
+      if (err === "time") toast("Time was up, so it stopped by itself.");
+      else toast("Take " + takeNo + " saved.");
+    });
+  }
+
+  function playTake(itemId, index) {
+    var list = S.takes[itemId] || [];
+    var rec = list[index];
+    if (!rec) return;
+    C.idbGet("audio", S.modeId + "|" + itemId + "|" + rec.take).then(function (row) {
+      if (!row || !row.blob) return toast("That recording is missing.");
+      var url = URL.createObjectURL(row.blob);
+      var a = new Audio(url);
+      a.play().catch(function () { toast("Tap again to play."); });
+      a.onended = function () { URL.revokeObjectURL(url); };
+    });
+  }
+
+  /* ---------------- navigation ---------------- */
+  function advance() {
+    var cur = C.currentStep();
+    if (cur) {
+      var spent = Date.now() - (S.stepStartedAt || Date.now());
+      S.sectionTimes[cur.section.id] = (S.sectionTimes[cur.section.id] || 0) + spent;
+    }
+    S.stepStartedAt = Date.now();
+    var prevSection = cur ? cur.section.id : null;
+    S.step += 1;
+    var next = C.currentStep();
+    S.introSection = next && next.section.id !== prevSection ? next.section.id : null;
+    S.view = next ? "run" : "end";
+    C.save().then(function () {
+      if (S.view === "end") { S.completed = true; C.save(); window.End.render(); }
+      else render();
+    });
+  }
+
+  function startMode(modeId) {
+    S.modeId = modeId;
+    C.load(modeId).then(function (rec) {
+      if (!rec) {
+        var fresh = C.freshState(modeId);
+        S.step = fresh.step; S.startedAt = fresh.startedAt; S.stepStartedAt = Date.now();
+        S.answers = {}; S.takes = {}; S.sectionTimes = {}; S.ratings = fresh.ratings;
+        S.completed = false; S.introSection = C.mode().sections[0].id;
+        C.save();
+      }
+      if (S.completed) { S.view = "end"; window.End.render(); return; }
+      S.view = "mic";
+      render();
+    });
+  }
+
+  /* ---------------- render dispatcher ---------------- */
+  function render() {
+    main = $("main"); toastEl = $("toast");
+    if (S.view === "home") {
+      var settled = false;
+      var fallback = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        renderHome({});
+      }, 1200);
+      C.idbAll("sessions").then(function (rows) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(fallback);
+        var map = {};
+        rows.forEach(function (r) { map[r.mode] = r; });
+        if (!map[S.modeId]) {
+          var only = Object.keys(map);
+          if (only.length === 1) S.modeId = only[0];
+        }
+        renderHome(map);
+      }).catch(function () {
+        if (settled) return;
+        settled = true;
+        clearTimeout(fallback);
+        renderHome({});
+      });
+      return;
+    }
+    if (S.view === "mic") return renderMic();
+    if (S.view === "run") return renderRun();
+    if (S.view === "end") return window.End.render();
+  }
+
+  /* ---------------- events ---------------- */
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-act]");
+    if (!t) return;
+    var act = t.getAttribute("data-act");
+
+    if (act === "pick") {
+      document.querySelectorAll(".mode").forEach(function (n) { n.classList.remove("selected"); });
+      t.classList.add("selected");
+      S.modeId = t.getAttribute("data-mode");
+      toast(window.MODES[S.modeId].label + " selected");
+      return;
+    }
+
+    if (act === "start") { startMode("baseline"); return; }
+
+    if (act === "day") {
+      var dn = Number(t.getAttribute("data-day"));
+      if (!window.Course) return;
+      window.Course.loadIndex().then(function (idx) {
+        var has = (idx.days || []).some(function (d) { return Number(d.day) === dn; });
+        if (has) window.CourseUI.open(dn);
+        else toast("Day " + dn + " is not written yet. It arrives here when it is ready.");
+      });
+      return;
+    }
+    if (act === "toggle-transcript") { S.transcriptOn = !S.transcriptOn; render(); return; }
+
+    if (act === "mic-allow") { watchLevel(); return; }
+
+    if (act === "mic-test") {
+      var wrap = $("micPlay");
+      C.startRecording(6, {
+        onTick: function (elapsed, level) {
+          var st = $("micStatus");
+          if (st) st.innerHTML = "<b>Recording</b> " + C.fmtClock(elapsed) + " · " + C.fmtClock(6000 - elapsed) + " left";
+          var m = $("meterFill");
+          if (m) m.style.width = Math.min(100, Math.round(level * 380)) + "%";
+        },
+        onDone: function (blob, metrics) {
+          micTest = blob;
+          var st = $("micStatus");
+          if (st) st.textContent = "Test recorded. Listen to it, then continue.";
+          if (wrap) {
+            var url = URL.createObjectURL(blob);
+            wrap.innerHTML = '<div class="spacer"></div><audio controls style="width:100%" src="' + url + '"></audio>';
+          }
+        }
+      }).catch(function (err) { toast(err && err.message ? err.message : "Microphone error."); });
+      return;
+    }
+
+    if (act === "mic-continue") {
+      if (meterStop) { meterStop.stop(); meterStop = null; }
+      if (!micStreamReady) C.ensureStream().catch(function () {});
+      S.view = "run";
+      var cur = C.currentStep();
+      S.introSection = cur ? cur.section.id : null;
+      S.stepStartedAt = Date.now();
+      if (navigator.wakeLock && navigator.wakeLock.request) {
+        navigator.wakeLock.request("screen").then(function (l) { wakeLock = l; }).catch(function () {});
+      }
+      C.save();
+      render();
+      return;
+    }
+
+    if (act === "begin-section") {
+      S.introSection = null;
+      S.stepStartedAt = Date.now();
+      C.save();
+      render();
+      return;
+    }
+
+    if (act === "retry-mic") {
+      var p = $("micError");
+      if (p) { p.hidden = true; p.innerHTML = ""; }
+      var st = $("recStatus");
+      if (st) st.classList.remove("warn");
+      var st2 = $("micStatus");
+      if (st2) st2.classList.remove("warn");
+      if (S.view === "mic") { micStreamReady = false; watchLevel(); }
+      else beginRecording();
+      return;
+    }
+
+    if (act === "rec") {
+      if (C.Rec.mr && C.Rec.mr.state === "recording") C.stopRecording(true);
+      else beginRecording();
+      return;
+    }
+
+    if (act === "play") { playTake(t.getAttribute("data-key"), Number(t.getAttribute("data-take"))); return; }
+
+    if (act === "opt") {
+      var cur2 = C.currentStep();
+      S.answers[cur2.item.id] = Number(t.getAttribute("data-i"));
+      C.save();
+      render();
+      return;
+    }
+
+    if (act === "next") { advance(); return; }
+
+    if (act === "skip") {
+      if (!confirm("Skip this item? You can still come back to it later from the same place.")) return;
+      advance();
+      return;
+    }
+
+    if (act === "home") { S.view = "home"; C.releaseMic(); render(); return; }
+
+    if (act === "clear-all") {
+      if (!confirm("Delete every recording and answer stored in this browser? This cannot be undone.")) return;
+      Promise.all([C.idbClear("sessions"), C.idbClear("audio")]).then(function () {
+        S.view = "home"; S.step = 0; S.answers = {}; S.takes = {}; S.sectionTimes = {}; S.completed = false;
+        toast("Everything deleted.");
+        render();
+      });
+      return;
+    }
+
+    if (window.End && window.End.handle && window.End.handle(act, t)) return;
+  });
+
+  document.addEventListener("input", function (e) {
+    var ta = e.target.closest("[data-answer]");
+    if (!ta) return;
+    S.answers[ta.getAttribute("data-answer")] = ta.value;
+    var counter = ta.parentNode.querySelector(".tiny");
+    if (counter) {
+      var w = ta.value.trim() ? ta.value.trim().split(/\s+/).filter(Boolean).length : 0;
+      var cur = C.currentStep();
+      counter.textContent = w + " words" + (cur && cur.item.minWords ? " · aim for at least " + cur.item.minWords : "");
+    }
+    debounceSave();
+  });
+
+  document.addEventListener("scroll", function () {
+    var tb = document.querySelector(".topbar");
+    if (tb) tb.classList.toggle("scrolled", window.scrollY > 4);
+  }, { passive: true });
+
+  window.addEventListener("beforeunload", function () {
+    if (C.Rec.mr && C.Rec.mr.state === "recording") C.stopRecording(false);
+  });
+
+  window.UI = { render: render, startMode: startMode, advance: advance, toast: toast, renderRun: renderRun };
+
+  function boot() {
+    main = $("main"); toastEl = $("toast");
+    render();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+
+/* End screen: objective score, coverage, self-rating, export. */
+(function () {
+  "use strict";
+  var C = window.Core, S = C.state;
+  var busy = false;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+
+  function words(t) { return t ? String(t).trim().split(/\s+/).filter(Boolean).length : 0; }
+
+  function audioName(sec, item, take) {
+    return "audio/" + sec.id + "/" + item.id + "-take" + take.take + "." + C.extFor(take.mime);
+  }
+
+  function sectionTotals() {
+    var m = C.mode(), out = [];
+    m.sections.forEach(function (sec) {
+      if (sec.kind === "spoken") {
+        var planned = sec.items.reduce(function (a, i) { return a + (i.seconds || 60); }, 0);
+        out.push({ id: sec.id, title: sec.title, kind: sec.kind, plannedSec: planned });
+      } else {
+        out.push({ id: sec.id, title: sec.title, kind: sec.kind, plannedSec: null });
+      }
+    });
+    return out;
+  }
+
+  /* ---------------- end screen ---------------- */
+  function render() {
+    var main = $("main");
+    var score = C.scoreAll(S.modeId);
+    var cov = C.coverage();
+    var st = C.stats();
+    var mode = C.mode();
+    var ratings = S.ratings || { confidence: 0, stuck: 0, feeling: 0, notes: "" };
+
+    var scoreRows = score.bySection.map(function (s) {
+      return '<div class="kv"><span>' + esc(s.title) + '</span><span>' + s.correct + " / " + s.total + '</span></div>';
+    }).join("");
+
+    var covRows = window.DIMENSIONS.map(function (d) {
+      var n = cov[d.id] || 0;
+      var ok = n >= 2;
+      return '<div class="kv"><span>' + esc(d.label) + '</span><span style="color:' + (ok ? "#34d399" : "#fbbf24") + '">' +
+        n + (ok ? " items" : " item" + (n === 1 ? "" : "s") + " · thin") + '</span></div>';
+    }).join("");
+
+    var scale = function (qid, label, help, left, right) {
+      var v = Number(ratings[qid]) || 0;
+      var btns = [1, 2, 3, 4, 5].map(function (n) {
+        return '<button class="' + (v === n ? "on" : "") + '" data-act="scale" data-q="' + qid + '" data-v="' + n + '">' + n + '</button>';
+      }).join("");
+      return '<div class="q"><div class="q-label">' + esc(label) + '</div><div class="q-help">' + esc(help) + '</div>' +
+        '<div class="scale">' + btns + '</div><div class="scale-ends"><span>' + esc(left) + '</span><span>' + esc(right) + '</span></div></div>';
+    };
+
+    main.innerHTML = '' +
+      '<p class="eyebrow">' + esc(mode.label) + ' complete</p>' +
+      '<h1>Done. Here is what the page could score by itself.</h1>' +
+      '<div class="card">' +
+        '<h3>Objective score</h3>' +
+        '<div class="kv"><span>Overall</span><span>' + score.totalCorrect + " / " + score.totalItems + " · " + score.percent + '%</span></div>' +
+        scoreRows +
+        '<p class="tiny" style="margin-top:10px">Multiple choice and error spotting only. Speaking, writing and the rubric need a person, which is what the export is for.</p>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h3>What you recorded</h3>' +
+        '<div class="kv"><span>Spoken items</span><span>' + st.spokenItems + '</span></div>' +
+        '<div class="kv"><span>Takes saved</span><span>' + st.takes + '</span></div>' +
+        '<div class="kv"><span>Speaking time</span><span>' + C.fmtClock(st.spokenMs) + '</span></div>' +
+        '<div class="kv"><span>Typed answers</span><span>' + st.writtenItems + " · " + st.writtenWords + ' words</span></div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h3>Coverage by measure</h3>' +
+        covRows +
+        '<p class="tiny" style="margin-top:10px">Every dimension is carried by more than one item, so a single bad answer cannot decide a score.</p>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h3>How did it feel?</h3>' +
+        '<p class="tiny" style="margin-bottom:14px">This goes into the export with the audio. Answer it before you export.</p>' +
+        scale("confidence", "How confident did you feel speaking today?", "1 = shaky throughout, 5 = steady throughout", "Shaky", "Steady") +
+        scale("stuck", "How often did you get stuck or lose the thread?", "1 = almost never, 5 = again and again", "Almost never", "Again and again") +
+        scale("feeling", "How did you feel overall?", "1 = tense and blocked, 5 = relaxed and flowing", "Tense", "Relaxed") +
+        '<div class="q"><div class="q-label">Anything you noticed?</div>' +
+        '<textarea data-rating-notes placeholder="Optional. One or two lines: what felt easy, what felt hard.">' + esc(ratings.notes || "") + '</textarea></div>' +
+      '</div>' +
+      '<button class="btn primary" data-act="export"' + (busy ? " disabled" : "") + '>' + (busy ? "Packing the file…" : "Export everything") + '</button>' +
+      '<p class="tiny" style="margin:10px 0 18px;text-align:center">One download: every recording, the manifest, and a blank rubric sheet.</p>' +
+      '<div class="btn-row">' +
+        '<button class="btn ghost" data-act="home">Home</button>' +
+      '</div>';
+  }
+
+  /* ---------------- manifest ---------------- */
+  function buildManifest() {
+    var mode = C.mode();
+    var score = C.scoreAll(S.modeId);
+    var cov = C.coverage();
+    var st = C.stats();
+    var now = new Date();
+    var startedAt = S.startedAt ? new Date(S.startedAt) : null;
+
+    var sections = mode.sections.map(function (sec) {
+      var items = sec.items.map(function (it) {
+        var base = { id: it.id, kind: sec.kind, measures: it.tags || [] };
+        if (sec.kind === "spoken") {
+          base.prompt = it.prompt || null;
+          base.sentenceToCorrect = it.grammar || null;
+          base.modelAnswer = it.fix || null;
+          if (it.passage) base.passage = it.passage;
+          if (it.scene) base.scene = it.sceneLabel || it.scene;
+          base.plannedSeconds = it.seconds;
+          base.takes = (S.takes[it.id] || []).map(function (t) {
+            return {
+              take: t.take, file: audioName(sec, it, t), durationMs: t.durationMs,
+              pauses: t.pauses, pauseTotalMs: t.pauseTotalMs, longestPauseMs: t.longestPauseMs,
+              speechRatio: t.speechRatio, transcript: t.transcript || null,
+              recordedAt: new Date(t.at).toISOString(), bytes: t.size
+            };
+          });
+        } else if (sec.kind === "quiz" || sec.kind === "reading") {
+          var chosen = S.answers[it.id];
+          base.question = it.q;
+          base.options = it.options;
+          base.chosen = chosen == null ? null : it.options[Number(chosen)];
+          base.correctAnswer = it.options[it.answer];
+          base.correct = Number(chosen) === it.answer;
+          base.explanation = it.why;
+        } else if (sec.kind === "errorspot") {
+          base.wrongSentence = it.wrong;
+          base.answerText = S.answers[it.id] || "";
+          base.expected = it.fix;
+          base.autoCorrect = C.checkErrorSpot(it, S.answers[it.id]);
+        } else {
+          base.question = it.prompt;
+          base.answerText = S.answers[it.id] || "";
+          base.wordCount = words(S.answers[it.id]);
+          if (it.minWords) base.minWords = it.minWords;
+        }
+        return base;
+      });
+      return {
+        id: sec.id, title: sec.title, kind: sec.kind,
+        timeSpentMs: S.sectionTimes[sec.id] || 0,
+        items: items
+      };
+    });
+
+    var pauseTotals = { takes: 0, pauses: 0, pauseTotalMs: 0, longestPauseMs: 0 };
+    Object.keys(S.takes).forEach(function (k) {
+      (S.takes[k] || []).forEach(function (t) {
+        pauseTotals.takes++;
+        pauseTotals.pauses += t.pauses || 0;
+        pauseTotals.pauseTotalMs += t.pauseTotalMs || 0;
+        pauseTotals.longestPauseMs = Math.max(pauseTotals.longestPauseMs, t.longestPauseMs || 0);
+      });
+    });
+
+    return {
+      app: C.APP.name, version: C.APP.version, kind: "speaktest-manifest",
+      mode: S.modeId, modeLabel: mode.label,
+      exportedAt: now.toISOString(),
+      startedAt: startedAt ? startedAt.toISOString() : null,
+      completedAt: S.completed ? now.toISOString() : null,
+      wallClockMinutes: startedAt ? Math.round((now - startedAt) / 60000) : null,
+      device: { userAgent: navigator.userAgent, language: navigator.language, screen: window.screen.width + "x" + window.screen.height },
+      totals: {
+        spokenItems: st.spokenItems, takes: st.takes, speakingMs: st.spokenMs,
+        typedAnswers: st.writtenItems, typedWords: st.writtenWords,
+        pause: pauseTotals
+      },
+      objective: score,
+      coverage: cov,
+      rubric: { scale: "1-5", dimensions: window.DIMENSIONS, anchors: window.RUBRIC_SCALE },
+      selfRating: S.ratings,
+      sections: sections,
+      notes: "Accent is not scored. Pronunciation means clear to a listener. Pauses are silences of 400 ms or more, measured on the phone while recording."
+    };
+  }
+
+  /* ---------------- scores.md ---------------- */
+  function buildScores(man) {
+    var L = [];
+    var score = man.objective;
+    L.push("# SpeakTest - " + man.modeLabel + " - scoring sheet");
+    L.push("");
+    L.push("- Exported: " + man.exportedAt);
+    L.push("- Started: " + (man.startedAt || "-"));
+    L.push("- Wall clock: " + (man.wallClockMinutes != null ? man.wallClockMinutes + " min" : "-"));
+    L.push("- Objective score: **" + score.totalCorrect + " / " + score.totalItems + " (" + score.percent + "%)**");
+    L.push("");
+    L.push("## 1. Objective parts (auto-scored)");
+    L.push("");
+    L.push("| Section | Correct | Items |");
+    L.push("| --- | --- | --- |");
+    score.bySection.forEach(function (s) { L.push("| " + s.title + " | " + s.correct + " | " + s.total + " |"); });
+    L.push("");
+    L.push("## 2. Rubric - fill this in (1 = not yet, 5 = strong)");
+    L.push("");
+    L.push("| Dimension | Score 1-5 | Evidence you heard |");
+    L.push("| --- | --- | --- |");
+    window.DIMENSIONS.forEach(function (d) { L.push("| " + d.label + " |  |  |"); });
+    L.push("");
+    L.push("Anchors:");
+    L.push("");
+    window.RUBRIC_SCALE.forEach(function (r) { L.push("- **" + r.score + " " + r.label + "** - " + r.anchor); });
+    L.push("");
+    L.push("## 3. Time spent per section");
+    L.push("");
+    L.push("| Section | Kind | Minutes |");
+    L.push("| --- | --- | --- |");
+    man.sections.forEach(function (s) { L.push("| " + s.title + " | " + s.kind + " | " + (Math.round((s.timeSpentMs / 60000) * 10) / 10) + " |"); });
+    L.push("");
+    L.push("## 4. Pauses and pace");
+    L.push("");
+    var p = man.totals.pause;
+    L.push("- Takes: " + p.takes + ", pauses over 400 ms: " + p.pauses);
+    L.push("- Total pause time: " + Math.round(p.pauseTotalMs / 1000) + " s, longest single pause: " + (Math.round(p.longestPauseMs / 100) / 10) + " s");
+    L.push("");
+    L.push("## 5. Item by item");
+    L.push("");
+    man.sections.forEach(function (s) {
+      L.push("### " + s.title + " (" + s.kind + ")");
+      L.push("");
+      s.items.forEach(function (it) {
+        var head = "- **" + it.id + "**";
+        if (it.prompt) head += " " + it.prompt;
+        else if (it.question) head += " " + it.question;
+        else if (it.wrongSentence) head += " " + it.wrongSentence;
+        L.push(head);
+        L.push("  - measures: " + it.measures.join(", "));
+        if (it.takes) {
+          if (!it.takes.length) L.push("  - no recording");
+          it.takes.forEach(function (t) {
+            L.push("  - take " + t.take + ": " + (Math.round(t.durationMs / 100) / 10) + " s, " + t.pauses + " pauses, longest " +
+              (Math.round(t.longestPauseMs / 100) / 10) + " s, speech " + Math.round(t.speechRatio * 100) + "% - `" + t.file + "`");
+            if (t.transcript) L.push("    - transcript: " + t.transcript);
+          });
+        }
+        if (it.correct !== undefined) {
+          L.push("  - chosen: " + (it.chosen || "(none)") + " | correct: " + it.correctAnswer + " | " + (it.correct ? "correct" : "wrong"));
+        }
+        if (it.answerText !== undefined) {
+          L.push("  - typed: " + (it.answerText ? it.answerText.replace(/\n/g, " ") : "(empty)"));
+          if (it.expected) L.push("  - expected: " + it.expected + " | auto-check: " + (it.autoCorrect ? "pass" : "fail"));
+        }
+        L.push("");
+      });
+    });
+    L.push("## 6. Self-rating");
+    L.push("");
+    L.push("- Confidence: " + (man.selfRating.confidence || "-") + "/5");
+    L.push("- Got stuck: " + (man.selfRating.stuck || "-") + "/5");
+    L.push("- Felt: " + (man.selfRating.feeling || "-") + "/5");
+    L.push("- Notes: " + (man.selfRating.notes || "-"));
+    L.push("");
+    L.push("## 7. Baseline vs final");
+    L.push("");
+    L.push("| Measure | Baseline | Final | Change |");
+    L.push("| --- | --- | --- | --- |");
+    ["Grammar accuracy", "Fluency and pace", "Vocabulary range", "Pronunciation and clarity", "Confidence and hesitation", "Structure and organisation", "Written accuracy", "Comprehension", "Objective score %"].forEach(function (d) {
+      L.push("| " + d + " |  |  |  |");
+    });
+    L.push("");
+    return L.join("\n");
+  }
+
+  /* ---------------- export ---------------- */
+  function download(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name; a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+  }
+
+  function exportAll() {
+    if (busy) return;
+    busy = true;
+    render();
+    var man = buildManifest();
+    var entries = [];
+    C.idbAll("audio").then(function (rows) {
+      var mine = rows.filter(function (r) { return String(r.key).indexOf(S.modeId + "|") === 0; });
+      var missing = [];
+      man.sections.forEach(function (sec) {
+        sec.items.forEach(function (it) {
+          (it.takes || []).forEach(function (t) {
+            var row = mine.find(function (r) { return r.key === S.modeId + "|" + it.id + "|" + t.take; });
+            if (!row || !row.blob) { missing.push(t.file); return; }
+            entries.push({ name: t.file, data: row.blob });
+          });
+        });
+      });
+      if (missing.length) man.missingAudio = missing;
+      entries.unshift({ name: "manifest.json", data: JSON.stringify(man, null, 2) });
+      entries.unshift({ name: "scores.md", data: buildScores(man) });
+      return window.SpeakZip.buildAsync(entries).then(function (zip) {
+        var name = "speaktest-" + S.modeId + "-" + C.stamp(new Date()) + ".zip";
+        download(zip, name);
+        S.lastExport = { name: name, at: Date.now(), entries: entries.length, bytes: zip.size };
+        busy = false;
+        render();
+        var m = $("main");
+        var note = document.createElement("div");
+        note.className = "note";
+        note.style.marginTop = "14px";
+        var mb = zip.size / (1024 * 1024);
+        var sizeText = mb >= 1 ? (Math.round(mb * 10) / 10) + " MB" : Math.round(zip.size / 1024) + " KB";
+        note.textContent = "Downloaded " + name + " (" + sizeText + ", " + entries.length + " files).";
+        m.insertBefore(note, m.firstChild.nextSibling);
+        window.UI.toast("Export ready: " + name);
+      });
+    }).catch(function (e) {
+      busy = false;
+      render();
+      window.UI.toast("Export failed: " + (e && e.message ? e.message : "unknown error"));
+    });
+  }
+
+  function handle(act, t) {
+    if (act === "scale") {
+      var q = t.getAttribute("data-q"), v = Number(t.getAttribute("data-v"));
+      S.ratings[q] = v;
+      C.save();
+      render();
+      return true;
+    }
+    if (act === "export") { exportAll(); return true; }
+    return false;
+  }
+
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.hasAttribute && e.target.hasAttribute("data-rating-notes")) {
+      S.ratings.notes = e.target.value;
+      clearTimeout(window.__rt);
+      window.__rt = setTimeout(function () { C.save(); }, 400);
+    }
+  });
+
+  window.End = { render: render, handle: handle, buildManifest: buildManifest, buildScores: buildScores, exportAll: exportAll };
+})();
+
+</script>
+</body>
+</html>
