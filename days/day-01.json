@@ -1,0 +1,124 @@
+{
+  "day": 1,
+  "title": "Day 1 - Starting clean",
+  "focus": "Simple present vs present continuous",
+  "goal": "By the end of today you can describe your routine and what you are doing right now without mixing the two.",
+  "placeholder": true,
+  "sections": [
+    {
+      "id": "warmup",
+      "title": "Warm-up",
+      "kind": "spoken",
+      "plannedMinutes": 2,
+      "intro": "Two short answers to get your voice moving. Nothing here is marked.",
+      "items": [
+        { "id": "w1", "seconds": 45, "tags": ["fluency_pace", "confidence_hesitation"],
+          "prompt": "Say your name, what you did in the last hour, and what you are doing right now." },
+        { "id": "w2", "seconds": 45, "tags": ["fluency_pace", "vocabulary_range"],
+          "prompt": "Describe your normal morning in three sentences. Then say what is different about this morning." }
+      ]
+    },
+    {
+      "id": "lesson",
+      "title": "Lesson",
+      "kind": "lesson",
+      "plannedMinutes": 15,
+      "intro": "Read on screen. Scroll at your own speed; the timer is there to show you where you are, not to rush you.",
+      "blocks": [
+        { "type": "callout", "tone": "warn", "title": "PLACEHOLDER CONTENT",
+          "body": "This is a sample lesson so the layout and the file format are visible. The real Day 1 will be written from your baseline test results and will replace this file." },
+        { "type": "text", "heading": "The one habit worth fixing first",
+          "body": "Most people who say they are weak at grammar are not weak at all of it. They repeat two or three habits, over and over. The most common one in spoken English is mixing up what happens **every day** with what is happening **right now**.\n\n- I go to college by bus. (every day)\n- I am going to college by bus. (today, right now)\n\nBoth are correct. They mean different things. If you use the second one for the first meaning, the listener quietly corrects you in their head, and you sound less sure than you are." },
+        { "type": "image", "scene": "station", "caption": "A routine, not a one-off: the train comes every morning at the same time." },
+        { "type": "table", "title": "The three forms you actually need",
+          "head": ["Form", "Use it for", "Example"],
+          "rows": [
+            ["I work / he works", "Things that happen regularly", "I work at a logistics company."],
+            ["I am working", "Something happening now or around now", "I am working on the report this week."],
+            ["I have been working", "Something that started before and is still true", "I have been working here since 2021."]
+          ] },
+        { "type": "phrases", "title": "Workplace phrases for today",
+          "items": [
+            { "phrase": "I'm on it", "meaning": "I have started and I am handling it.", "example": "The report? I'm on it, I'll send it by four." },
+            { "phrase": "I'm tied up until three", "meaning": "I am busy until then.", "example": "I'm tied up until three, can we talk after that?" },
+            { "phrase": "Just to confirm", "meaning": "A short check before you act.", "example": "Just to confirm, the meeting is at four, not five?" }
+          ] },
+        { "type": "steps", "title": "How to practise this today",
+          "items": [
+            "Say three things you do every day.",
+            "Say three things you are doing this week.",
+            "Say one thing you have been doing since last year.",
+            "Do it again without stopping between sentences."
+          ] },
+        { "type": "callout", "tone": "tip", "title": "Accent is not the problem",
+          "body": "Keep your accent. What makes a sentence hard to follow is not the accent, it is the pause in the wrong place and the ending that trails off. Finish the sentence, then breathe." }
+      ]
+    },
+    {
+      "id": "drill",
+      "title": "Drill",
+      "kind": "spoken",
+      "plannedMinutes": 10,
+      "intro": "Repeat each sentence out loud, exactly as written. Record each one. Short takes, full sentences.",
+      "items": [
+        { "id": "d1", "seconds": 12, "say": "I work at a logistics company in Indore.", "note": "Land the ending: 'company'. Do not trail off.", "tags": ["pronunciation_clarity"] },
+        { "id": "d2", "seconds": 12, "say": "I am working on the report this week.", "note": "Stress 'this week'.", "tags": ["pronunciation_clarity", "grammar_accuracy"] },
+        { "id": "d3", "seconds": 12, "say": "I have been working here since 2021.", "note": "'have been' joins together: havbin.", "tags": ["pronunciation_clarity", "grammar_accuracy"] },
+        { "id": "d4", "seconds": 14, "say": "She doesn't know the answer yet, but she is checking.", "note": "Two clauses, one breath, small pause in the middle.", "tags": ["pronunciation_clarity", "fluency_pace"] },
+        { "id": "d5", "seconds": 14, "say": "I'm on it. I'll send it by four.", "note": "Short sentences, confident ending.", "tags": ["pronunciation_clarity", "confidence_hesitation"] }
+      ]
+    },
+    {
+      "id": "speak",
+      "title": "Speak",
+      "kind": "spoken",
+      "plannedMinutes": 10,
+      "intro": "Answer out loud. One take, keep going, do not restart.",
+      "items": [
+        { "id": "s1", "seconds": 60, "tags": ["structure_organisation", "grammar_accuracy"],
+          "prompt": "Describe your normal weekday, hour by hour, in the present simple.",
+          "hint": "Start with the time you wake up. Keep the same verb form throughout." },
+        { "id": "s2", "seconds": 60, "tags": ["fluency_pace", "vocabulary_range"],
+          "prompt": "What are you working on this week that you were not working on last week?",
+          "hint": "Use 'I am ... this week' and 'last week I was ...'." },
+        { "id": "s3", "seconds": 60, "tags": ["confidence_hesitation", "grammar_accuracy"],
+          "prompt": "Tell me one thing you have been doing since last year, and why you kept it up." }
+      ]
+    },
+    {
+      "id": "write",
+      "title": "Write",
+      "kind": "writing",
+      "plannedMinutes": 5,
+      "intro": "Type it the way you would say it. Short is fine, clear is better.",
+      "items": [
+        { "id": "wr1", "minWords": 25, "maxWords": 90, "tags": ["written_accuracy"],
+          "prompt": "Write three sentences: two about your routine, one about what you are doing this week.",
+          "placeholder": "I usually ... This week I am ..." }
+      ]
+    },
+    {
+      "id": "test",
+      "title": "Daily test",
+      "kind": "test",
+      "plannedMinutes": 10,
+      "intro": "Mixed questions, marked automatically where possible. Answer without looking anything up.",
+      "items": [
+        { "type": "mcq", "q": "I ____ to college by bus every day.", "options": ["am going", "go", "have gone", "going"], "answer": 1, "why": "Every day is a routine, so present simple.", "tags": ["grammar_accuracy"] },
+        { "type": "mcq", "q": "She ____ on the report this week.", "options": ["works", "is working", "work", "has work"], "answer": 1, "why": "'This week' is around now, so present continuous.", "tags": ["grammar_accuracy"] },
+        { "type": "mcq", "q": "We ____ here since 2021.", "options": ["are", "work", "have been", "were"], "answer": 2, "why": "'Since' with a start date needs the perfect.", "tags": ["grammar_accuracy"] },
+        { "type": "fix", "q": "Fix the caption: 'He is knowing the answer since morning.'", "accept": [["has known"]], "mustNot": ["is knowing"], "fix": "He has known the answer since morning.", "tags": ["written_accuracy", "grammar_accuracy"] },
+        { "type": "image", "scene": "office", "q": "Look at the picture and write two sentences: one about what they do every morning, one about what they are doing right now.", "minWords": 15, "tags": ["structure_organisation", "written_accuracy"] },
+        { "type": "short", "q": "Write two lines to your manager: you are working on the report now and will send it by four.", "minWords": 10, "tags": ["written_accuracy", "vocabulary_range"] }
+      ]
+    },
+    {
+      "id": "feedback",
+      "title": "Feedback",
+      "kind": "feedback",
+      "plannedMinutes": 2,
+      "prompt": "What should be added or changed for the next day? Anything too fast, too easy, or missing?",
+      "placeholder": "One or two lines is enough."
+    }
+  ]
+}
