@@ -472,34 +472,74 @@ textarea:focus, button:focus-visible { outline: 2px solid rgba(52, 211, 153, 0.6
   * { animation: none !important; transition: none !important; }
 }
 
-/* ---------- 15 day grid ---------- */
-.daygrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin: 2px 0 0;
+/* ---------- home ---------- */
+.hero { padding: 10px 0 18px; }
+.hero-kicker {
+  font-size: 11.5px; letter-spacing: 1.6px; text-transform: uppercase;
+  color: var(--accent); font-weight: 700; margin: 0 0 10px;
 }
-.daytile {
-  aspect-ratio: 1 / 1;
-  border-radius: 15px;
-  border: 1px solid var(--line);
-  background: linear-gradient(180deg, var(--card), var(--card-2));
-  color: var(--muted);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  cursor: pointer;
-  padding: 0;
+.hero h1 { font-size: 32px; line-height: 1.14; margin: 0 0 12px; letter-spacing: -0.7px; }
+.hero-sub { font-size: 15.5px; line-height: 1.55; color: var(--muted); margin: 0; max-width: 30em; }
+
+.strip {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 16px; padding: 14px 16px; margin-bottom: 20px;
 }
-.daytile:active { transform: scale(0.98); }
-.daytile .dnum { font-size: 21px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
-.daytile .dsub { font-size: 10px; letter-spacing: 0.9px; text-transform: uppercase; color: var(--dim); }
-.daytile.live { border-color: rgba(52, 211, 153, 0.55); background: rgba(52, 211, 153, 0.08); }
-.daytile.live .dsub { color: var(--accent); }
-.daytile.done { border-color: rgba(52, 211, 153, 0.35); }
-.daytile.done .dsub { color: var(--accent); }
+.strip-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 12.5px; color: var(--muted); margin-bottom: 10px; letter-spacing: 0.2px;
+}
+.strip-count { color: var(--text); font-weight: 650; }
+.strip-bars { display: flex; gap: 4px; }
+.strip-bars .bar {
+  flex: 1; height: 6px; border-radius: 3px; background: #1e2a37;
+}
+
+.baseline {
+  display: flex; align-items: center; gap: 16px; width: 100%;
+  text-align: left; cursor: pointer; color: var(--text);
+  background: linear-gradient(150deg, #16242e 0%, #131b24 60%);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  border-radius: 20px; padding: 20px; margin-bottom: 26px;
+  box-shadow: 0 18px 40px -28px rgba(52, 211, 153, 0.5);
+}
+.baseline:active { transform: scale(0.995); }
+.bl-left { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
+.bl-tag {
+  font-size: 10.5px; letter-spacing: 1.4px; text-transform: uppercase;
+  color: var(--accent); font-weight: 700;
+}
+.bl-title { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+.bl-sub { font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.bl-meta { font-size: 12px; color: var(--dim); margin-top: 3px; }
+.bl-go {
+  flex: 0 0 auto; background: linear-gradient(180deg, #3ee0a7, #2bc48d);
+  color: var(--accent-ink); font-weight: 700; font-size: 14px;
+  padding: 12px 18px; border-radius: 13px; white-space: nowrap;
+}
+
+.dayhead { margin-bottom: 14px; }
+.dayhead .tiny { margin: 4px 0 0; max-width: 26em; }
+.dayhead h2 { margin: 0; font-size: 19px; }
+
+
+.daygrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.daycard {
+  display: flex; flex-direction: column; gap: 6px; text-align: left;
+  min-height: 116px; padding: 16px; cursor: pointer;
+  border-radius: 18px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--card), #121a23);
+  color: var(--text);
+}
+.daycard:active { transform: scale(0.985); }
+.dc-top { display: flex; align-items: center; justify-content: space-between; }
+.dc-num { font-size: 26px; font-weight: 700; color: #2f4256; letter-spacing: -1px; }
+.dc-badge {
+  font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px;
+}
+.dc-title { font-size: 15px; font-weight: 650; }
+.dc-sub { font-size: 12px; color: var(--dim); }
 
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0f14'/%3E%3Cpath d='M32 16a7 7 0 0 1 7 7v9a7 7 0 0 1-14 0v-9a7 7 0 0 1 7-7z' fill='%2334d399'/%3E%3Cpath d='M20 31a12 12 0 0 0 24 0M32 43v6' stroke='%2334d399' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -1437,33 +1477,47 @@ addSections("baseline", [
   /* ---------------- home ---------------- */
   function renderHome(sessions) {
     var base = sessions.baseline;
-    var baseMeta = "Not started";
+    var baseMeta = "Not started yet";
     if (base && base.completed) baseMeta = "Finished";
-    else if (base && base.step) baseMeta = "In progress · item " + (base.step + 1) + " of " + totalItems("baseline");
+    else if (base && base.step) baseMeta = "Paused at item " + (base.step + 1) + " of " + totalItems("baseline");
     var baseCount = base ? Object.keys(base.takes || {}).length : 0;
 
-    var tiles = "";
+    var bars = "", cards = "";
     for (var d = 1; d <= 15; d++) {
-      tiles += '<button class="daytile" data-act="day" data-day="' + d + '">' +
-        '<span class="dnum">' + d + '</span><span class="dsub">Soon</span></button>';
+      var nn = (d < 10 ? "0" : "") + d;
+      bars += '<span class="bar"></span>';
+      cards += '<button class="daycard" data-act="day" data-day="' + d + '">' +
+        '<span class="dc-top"><span class="dc-num">' + nn + '</span><span class="dc-badge">Soon</span></span>' +
+        '<span class="dc-title">Day ' + d + '</span>' +
+        '<span class="dc-sub">Not written yet</span>' +
+        '</button>';
     }
 
     main.innerHTML = '' +
-      '<h1>Fifteen days to speak better.</h1>' +
-      '<p>Start with the baseline test. Then one day at a time: a short lesson, a drill, speaking, writing, and a ten-minute test on what you just learned.</p>' +
-      '<p class="eyebrow">Step one</p>' +
-      '<div class="card">' +
-        '<h2>Baseline test</h2>' +
-        '<p class="small">An hour. Spoken and written. It gives the starting score, and it is what the course is built from.</p>' +
-        '<div class="kv"><span>Status</span><span>' + esc(baseMeta) + '</span></div>' +
-        '<div class="kv"><span>Recorded</span><span>' + baseCount + ' prompt' + (baseCount === 1 ? "" : "s") + '</span></div>' +
-        '<div class="spacer"></div>' +
-        '<button class="btn primary" data-act="start">' + (base && (base.step || base.completed) ? "Continue the test" : "Start the test") + '</button>' +
+      '<div class="hero">' +
+        '<p class="hero-kicker">15-day speaking program</p>' +
+        '<h1>Fifteen days to speak better.</h1>' +
+        '<p class="hero-sub">One sitting a day. A short lesson, a drill, speaking, writing, and a ten-minute test on what you just learned.</p>' +
       '</div>' +
-      '<p class="eyebrow">The 15 days</p>' +
-      '<div class="daygrid">' + tiles + '</div>' +
-      '<p class="tiny" style="margin:10px 0 18px">Each day opens here as it is written. Day 1 arrives after the baseline test is scored.</p>' +
-      '<div class="card">' +
+      '<div class="strip">' +
+        '<div class="strip-head"><span>Your progress</span><span class="strip-count">0 of 15 days</span></div>' +
+        '<div class="strip-bars">' + bars + '</div>' +
+      '</div>' +
+      '<button class="baseline" data-act="start">' +
+        '<span class="bl-left">' +
+          '<span class="bl-tag">Start here</span>' +
+          '<span class="bl-title">Baseline test</span>' +
+          '<span class="bl-sub">One hour, spoken and written. It sets your starting score and the course is built from it.</span>' +
+          '<span class="bl-meta">' + esc(baseMeta) + ' · ' + baseCount + ' prompt' + (baseCount === 1 ? "" : "s") + ' recorded</span>' +
+        '</span>' +
+        '<span class="bl-go">' + (base && (base.step || base.completed) ? "Continue" : "Begin") + '</span>' +
+      '</button>' +
+      '<div class="dayhead">' +
+        '<h2>The 15 days</h2>' +
+        '<p class="tiny">Day 1 opens here once the baseline is scored.</p>' +
+      '</div>' +
+      '<div class="daygrid">' + cards + '</div>' +
+      '<div class="card" style="margin-top:22px">' +
         '<h3>Settings</h3>' +
         '<div class="kv"><span>Live transcript</span><span>' + (S.transcriptOn ? "On" : "Off") + '</span></div>' +
         '<p class="tiny" style="margin:8px 0 12px">' + (C.speechAvailable()
@@ -2283,4 +2337,4 @@ addSections("baseline", [
 
 </script>
 </body>
-</html>
+  </html>
